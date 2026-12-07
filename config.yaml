@@ -1,0 +1,28 @@
+embedding_model: sentence-transformers/all-MiniLM-L6-v2
+chunk_size: 500          # words
+chunk_overlap: 80
+top_k: 4
+
+cache:
+  enabled: true
+  threshold: 0.90          # tuned from 0.92 so rewordings like "Define ML." (0.909) hit
+  ttl_days: 7
+
+routing:
+  enabled: true
+  mode: rules            # rules | classifier
+  escalate_on_unsure: true
+
+llm:
+  provider: openai_compatible   # openai_compatible | anthropic
+  base_url: https://api.groq.com/openai/v1
+  api_key_env: GROQ_API_KEY
+
+models:
+  small: openai/gpt-oss-20b
+  large: openai/gpt-oss-120b
+
+# Reference pricing (USD per 1M tokens)
+pricing:
+  small: { input: 0.075, output: 0.30 }
+  large: { input: 0.15, output: 0.60 }

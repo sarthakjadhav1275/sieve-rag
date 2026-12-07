@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sieve — Dashboard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'emerald-live': '#10B981',
+            'amber-escalated': '#D97706',
+            'light-primary': '#141414',
+            'light-on-primary': '#FFFFFF',
+            'light-primary-container': '#E5E3DC',
+            'light-on-primary-container': '#181817',
+            'light-secondary': '#5E5E5A',
+            'light-on-secondary': '#FFFFFF',
+            'light-secondary-container': '#ECEAE4',
+            'light-on-secondary-container': '#181817',
+            'light-surface': '#F4F3EF',
+            'light-surface-container-lowest': '#FFFFFF',
+            'light-surface-container-low': '#ECEAE4',
+            'light-surface-container': '#E5E3DC',
+            'light-surface-container-high': '#DDDAD2',
+            'light-on-surface': '#181817',
+            'light-on-surface-variant': '#5E5E5A',
+            'light-outline': '#787770',
+            'light-outline-variant': '#D8D6CF',
+            'light-inverse-surface': '#141414',
+            'light-inverse-on-surface': '#F7F6F2',
+            'light-inverse-on-surface-muted': '#A8A7A1',
+            'light-emerald-container': '#D1FAE5',
+            'light-on-emerald-container': '#065F46',
+            'light-amber-container': '#FEF3C7',
+            'light-on-amber-container': '#92400E',
+            'dark-surface-container': '#222220',
+            'dark-outline-variant': '#333330',
+          },
+          borderRadius: {
+            sm: '8px',
+            DEFAULT: '12px',
+            md: '16px',
+            lg: '20px',
+            xl: '24px',
+            full: '9999px',
+          },
+          fontFamily: {
+            display: ['"Red Hat Display"', 'sans-serif'],
+            headline: ['"Red Hat Display"', 'sans-serif'],
+            title: ['"Red Hat Display"', 'sans-serif'],
+            body: ['"Commissioner"', 'sans-serif'],
+            label: ['"Commissioner"', 'sans-serif'],
+            mono: ['"Spline Sans Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700&family=Red+Hat+Display:ital,wght@0,500;0,600;0,700;1,700&family=Spline+Sans+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <style>
+    :root { color-scheme: light; }
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    ::selection { background: #141414; color: #F7F6F2; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased min-h-screen flex flex-col">
+  <!-- Shared Full-Width Header -->
+  <header class="w-full px-5 sm:px-8 lg:px-10 pt-5 pb-3 flex flex-wrap items-center justify-between gap-4">
+    <!-- Sieve Aurora Wordmark -->
+    <button type="button" id="brandHomeBtn" aria-label="Sieve Home" class="inline-flex items-center shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary rounded-[14px]">
+      <svg width="128" height="44" viewBox="0 0 128 44" fill="none" aria-hidden="true">
+        <defs>
+          <clipPath id="sieve-box-clip">
+            <rect x="1" y="1" width="126" height="42" rx="14"></rect>
+          </clipPath>
+          <linearGradient id="sieve-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#04120b"></stop>
+            <stop offset="52%" stop-color="#1d1728"></stop>
+            <stop offset="100%" stop-color="#2b2450"></stop>
+          </linearGradient>
+          <linearGradient id="sieve-sheen" x1="-100%" y1="0%" x2="200%" y2="0%">
+            <stop offset="0%" stop-color="#F7F6F2"></stop>
+            <stop offset="40%" stop-color="#F7F6F2"></stop>
+            <stop offset="50%" stop-color="#c9ffab"></stop>
+            <stop offset="60%" stop-color="#F7F6F2"></stop>
+            <stop offset="100%" stop-color="#F7F6F2"></stop>
+            <animate attributeName="x1" values="-100%;100%" dur="3.2s" repeatCount="indefinite"></animate>
+            <animate attributeName="x2" values="0%;200%" dur="3.2s" repeatCount="indefinite"></animate>
+          </linearGradient>
+        </defs>
+        <g clip-path="url(#sieve-box-clip)">
+          <rect x="1" y="1" width="126" height="42" rx="14" fill="url(#sieve-bg)"></rect>
+          <ellipse cx="26" cy="36" rx="40" ry="16" fill="#356916" opacity="0.35"></ellipse>
+          <ellipse cx="102" cy="8" rx="40" ry="16" fill="#3d3571" opacity="0.45"></ellipse>
+          <text x="64" y="30" text-anchor="middle" fill="url(#sieve-sheen)" font-family="'Red Hat Display', sans-serif" font-size="26" font-weight="700" font-style="italic" letter-spacing="-0.8">Sieve</text>
+        </g>
+        <rect x="1" y="1" width="126" height="42" rx="14" stroke="#3c324f" stroke-width="1.25"></rect>
+      </svg>
+    </button>
+
+    <!-- Center Pill Navigation -->
+    <nav aria-label="Primary" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-full p-1 flex items-center gap-1 shadow-sm">
+      <button type="button" data-view="chat" class="nav-pill px-5 py-1.5 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-label text-[14px] font-semibold cursor-pointer transition-colors">Chat</button>
+      <button type="button" data-view="dashboard" class="nav-pill px-5 py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-[14px] font-semibold cursor-pointer transition-colors">Dashboard</button>
+      <button type="button" data-view="about" class="nav-pill px-5 py-1.5 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-label text-[14px] font-semibold cursor-pointer transition-colors">About Us</button>
+    </nav>
+
+    <!-- Right Actions (Ask Question hidden on Chat view) -->
+    <div id="headerRightActions" class="flex items-center gap-2 min-w-[200px] justify-end">
+      <span role="status" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-mono text-[12px] tabular-nums">
+        <span class="w-2 h-2 rounded-full bg-emerald-live" aria-hidden="true"></span>
+        <span id="liveCountPill">0 logged</span>
+      </span>
+
+      <button id="openDrawerBtn" type="button" class="inline-flex items-center justify-center gap-2 px-5 py-2 rounded-full bg-light-primary text-light-on-primary hover:opacity-90 transition-opacity cursor-pointer font-label text-[14px] font-semibold">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat_bubble_outline</span>
+        <span>Ask Question</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Toast -->
+  <div id="toast" role="status" aria-live="polite" class="hidden fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-2xl border border-dark-outline-variant bg-light-inverse-surface text-light-inverse-on-surface shadow-xl text-xs font-mono"></div>
+
+  <!-- Main Widescreen Container -->
+  <main class="flex-1 w-full px-5 sm:px-8 lg:px-10 pb-8 flex flex-col gap-5">
+
+    <!-- ==================== VIEW: DASHBOARD ==================== -->
+    <div id="view-dashboard" class="flex flex-col gap-5">
+      <!-- Page Header & Filter Controls -->
+      <section class="flex flex-wrap items-center justify-between gap-4 pt-2">
+        <div class="flex flex-wrap items-center gap-5">
+          <h1 class="font-display text-[34px] sm:text-[40px] leading-tight font-bold tracking-[-0.75px] text-light-on-surface">Dashboard</h1>
+          <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-full p-1 flex items-center gap-1" role="group" aria-label="Experiment mode">
+            <button type="button" data-mode="" class="mode-pill px-3.5 py-1 rounded-full bg-light-primary text-light-on-primary font-mono text-[12px] cursor-pointer transition-colors">All</button>
+            <button type="button" data-mode="baseline" class="mode-pill px-3.5 py-1 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-mono text-[12px] cursor-pointer transition-colors">baseline</button>
+            <button type="button" data-mode="cache" class="mode-pill px-3.5 py-1 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-mono text-[12px] cursor-pointer transition-colors">cache</button>
+            <button type="button" data-mode="cache_route" class="mode-pill px-3.5 py-1 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-mono text-[12px] cursor-pointer transition-colors">cache_route</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <label for="collectionFilter" class="sr-only">Filter by collection</label>
+          <select id="collectionFilter" class="rounded-full bg-light-surface-container-lowest border border-light-outline-variant px-4 py-1.5 font-mono text-[12px] text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary cursor-pointer">
+            <option value="">All collections</option>
+          </select>
+          <button id="refreshBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low font-label text-[13px] font-semibold transition-colors cursor-pointer">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">refresh</span>
+            <span>Refresh</span>
+          </button>
+          <button id="clearCacheBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-rose-50 hover:text-rose-800 hover:border-rose-200 font-label text-[13px] font-semibold transition-colors cursor-pointer">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete_outline</span>
+            <span>Clear Cache</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Row 1: 4 KPI Cards -->
+      <section aria-label="Summary metrics" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 items-stretch">
+        <!-- KPI 1: Total Cost (Obsidian) -->
+        <article class="bg-light-inverse-surface text-light-inverse-on-surface rounded-lg p-6 flex flex-col justify-between gap-4">
+          <header class="flex items-center justify-between gap-2">
+            <span class="font-title text-[17px] font-semibold text-light-inverse-on-surface">Total Cost</span>
+            <span class="font-mono text-[12px] text-light-inverse-on-surface-muted border border-dark-outline-variant px-2.5 py-0.5 rounded-full">USD</span>
+          </header>
+          <div class="flex items-end justify-between gap-4">
+            <div class="flex flex-col gap-0.5">
+              <span id="kpiTotalCost" class="font-mono text-[28px] leading-9 font-bold text-light-inverse-on-surface tabular-nums">$0.00</span>
+              <span id="kpiTotalCostSub" class="font-body text-[14px] text-light-inverse-on-surface-muted">Across 0 requests</span>
+            </div>
+            <svg width="52" height="28" viewBox="0 0 52 28" aria-hidden="true" class="shrink-0">
+              <rect x="2" y="18" width="6" height="10" rx="2" fill="#333330"></rect>
+              <rect x="12" y="14" width="6" height="14" rx="2" fill="#5E5E5A"></rect>
+              <rect x="22" y="10" width="6" height="18" rx="2" fill="#787770"></rect>
+              <rect x="32" y="6" width="6" height="22" rx="2" fill="#A8A7A1"></rect>
+              <rect x="42" y="2" width="6" height="26" rx="2" fill="#F7F6F2"></rect>
+            </svg>
+          </div>
+          <footer class="pt-2.5 border-t border-dark-outline-variant flex items-center justify-between font-mono text-[12px]">
+            <span class="text-light-inverse-on-surface-muted">Logged LLM spend</span>
+            <span id="kpiEscalated" class="text-emerald-live">0 escalated</span>
+          </footer>
+        </article>
+
+        <!-- KPI 2: Avg Cost / Request (White) -->
+        <article class="bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant rounded-lg p-6 flex flex-col justify-between gap-4">
+          <header class="flex items-center justify-between gap-2">
+            <span class="font-title text-[17px] font-semibold text-light-on-surface">Avg Cost / Request</span>
+            <span class="font-mono text-[12px] text-light-on-emerald-container bg-light-emerald-container px-2.5 py-0.5 rounded-full shrink-0">$0 hits</span>
+          </header>
+          <div class="flex items-end justify-between gap-4">
+            <div class="flex flex-col gap-0.5">
+              <span id="kpiAvgCost" class="font-mono text-[28px] leading-9 font-bold text-light-on-surface tabular-nums">$0.00</span>
+              <span class="font-body text-[14px] text-light-on-surface-variant">Mean spend per query</span>
+            </div>
+            <svg width="56" height="28" viewBox="0 0 56 28" fill="none" aria-hidden="true" class="shrink-0">
+              <path d="M2 22 L14 14 L26 17 L38 7 L54 10" stroke="#141414" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </div>
+          <footer class="pt-2.5 border-t border-light-outline-variant font-body text-[13px] text-light-on-surface-variant">
+            Includes $0.00 semantic cache hits
+          </footer>
+        </article>
+
+        <!-- KPI 3: Total Requests (Warm Stone Low) -->
+        <article class="bg-light-surface-container-low text-light-on-surface rounded-lg p-6 flex flex-col justify-between gap-4">
+          <header class="flex items-center justify-between gap-2">
+            <span class="font-title text-[17px] font-semibold text-light-on-surface">Total Requests</span>
+            <span class="font-mono text-[12px] bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant px-2.5 py-0.5 rounded-full">Logged</span>
+          </header>
+          <div class="flex items-end justify-between gap-4">
+            <div class="flex flex-col gap-0.5">
+              <span id="kpiTotalRequests" class="font-mono text-[28px] leading-9 font-bold text-light-on-surface tabular-nums">0</span>
+              <span id="kpiAvgLatency" class="font-body text-[14px] text-light-on-surface-variant">Avg latency: 0 ms</span>
+            </div>
+            <div id="kpiRingCount" class="w-10 h-10 rounded-full border-2 border-light-primary flex items-center justify-center font-mono text-[12px] text-light-on-surface tabular-nums">0</div>
+          </div>
+          <footer class="pt-2.5 border-t border-light-outline-variant font-body text-[13px] text-light-on-surface-variant">
+            All execution tiers combined
+          </footer>
+        </article>
+
+        <!-- KPI 4: Cache Hit Rate (Stone Container) -->
+        <article class="bg-light-surface-container text-light-on-surface rounded-lg p-6 flex flex-col justify-between gap-4">
+          <header class="flex items-center justify-between gap-2">
+            <span class="font-title text-[17px] font-semibold text-light-on-surface">Cache Hit Rate</span>
+            <span class="font-mono text-[12px] bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant px-2.5 py-0.5 rounded-full">FAISS</span>
+          </header>
+          <div class="flex items-end justify-between gap-4">
+            <div class="flex flex-col gap-0.5">
+              <span id="kpiHitRate" class="font-mono text-[28px] leading-9 font-bold text-light-on-surface tabular-nums">0.0%</span>
+              <span class="font-body text-[14px] text-light-on-surface-variant">Target: 25%+</span>
+            </div>
+            <svg width="52" height="28" viewBox="0 0 52 28" aria-hidden="true" class="shrink-0">
+              <rect x="2" y="18" width="6" height="10" rx="2" fill="#A8A7A1"></rect>
+              <rect x="12" y="15" width="6" height="13" rx="2" fill="#787770"></rect>
+              <rect x="22" y="11" width="6" height="17" rx="2" fill="#5E5E5A"></rect>
+              <rect x="32" y="6" width="6" height="22" rx="2" fill="#181817"></rect>
+              <rect x="42" y="2" width="6" height="26" rx="2" fill="#141414"></rect>
+            </svg>
+          </div>
+          <footer class="pt-2.5 border-t border-light-outline-variant font-mono text-[12px] text-light-on-surface-variant">
+            Cosine threshold 0.90
+          </footer>
+        </article>
+      </section>
+
+      <!-- Empty State -->
+      <section id="emptyState" class="hidden bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-12 text-center">
+        <div class="mx-auto w-11 h-11 rounded-full bg-light-surface-container-low text-light-on-surface flex items-center justify-center mb-3" aria-hidden="true">
+          <span class="material-symbols-outlined text-[22px]">analytics</span>
+        </div>
+        <h2 class="font-title text-[17px] font-semibold text-light-on-surface">No requests logged for this filter yet</h2>
+        <p class="mt-1 font-body text-[14px] text-light-on-surface-variant max-w-md mx-auto">
+          Switch the mode filter above or click <span class="font-semibold text-light-on-surface">Ask Question</span> to run a query and populate telemetry.
+        </p>
+      </section>
+
+      <!-- Row 2 & 3: Charts -->
+      <section id="chartsGrid" class="flex flex-col gap-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <!-- Cache & Latency Gauge (4 cols) -->
+          <article class="lg:col-span-4 bg-light-inverse-surface text-light-inverse-on-surface rounded-lg p-6 flex flex-col justify-between gap-5">
+            <header class="flex items-center justify-between gap-2">
+              <h2 class="font-title text-[17px] font-semibold text-light-inverse-on-surface">Cache &amp; Latency Performance</h2>
+              <span class="font-mono text-[12px] text-light-inverse-on-surface-muted">p50 / p95</span>
+            </header>
+
+            <div class="flex flex-col items-center justify-center py-2">
+              <svg width="240" height="130" viewBox="0 0 220 120" aria-label="Cache hit percentage gauge">
+                <path d="M 24 104 A 86 86 0 0 1 196 104" fill="none" stroke="#2B2B28" stroke-width="14" stroke-linecap="round"></path>
+                <path id="gaugeArc" d="M 24 104 A 86 86 0 0 1 196 104" fill="none" stroke="#F7F6F2" stroke-width="14" stroke-linecap="round" stroke-dasharray="270.18" stroke-dashoffset="270.18"></path>
+                <text id="gaugePct" x="110" y="84" text-anchor="middle" fill="#F7F6F2" font-family="Spline Sans Mono, monospace" font-size="28" font-weight="700">0%</text>
+                <text x="110" y="106" text-anchor="middle" fill="#A8A7A1" font-family="Commissioner, sans-serif" font-size="12">served from semantic cache</text>
+              </svg>
+            </div>
+
+            <footer class="pt-3 border-t border-dark-outline-variant flex flex-col gap-2 font-mono text-[12px] tabular-nums">
+              <div class="flex items-center justify-between">
+                <span class="text-light-inverse-on-surface-muted">Cache Hit p50 / p95</span>
+                <span id="gaugeHitLatency" class="text-emerald-live">0 / 0 ms</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-light-inverse-on-surface-muted">Cache Miss p50 / p95</span>
+                <span id="gaugeMissLatency" class="text-light-inverse-on-surface">0 / 0 ms</span>
+              </div>
+            </footer>
+          </article>
+
+          <!-- Cost Over Time Chart (8 cols) -->
+          <article class="lg:col-span-8 bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant rounded-lg p-6 flex flex-col justify-between gap-4">
+            <header class="flex items-center justify-between gap-2">
+              <div class="flex flex-col gap-0.5">
+                <h2 class="font-title text-[17px] font-semibold text-light-on-surface">Cost Over Time</h2>
+                <p class="font-body text-[13px] text-light-on-surface-variant">Per-request USD vs. cumulative spend</p>
+              </div>
+              <span class="font-mono text-[12px] text-light-on-surface-variant border border-light-outline-variant px-2.5 py-0.5 rounded-full">Line</span>
+            </header>
+            <div class="relative h-60">
+              <canvas id="costChart"></canvas>
+            </div>
+          </article>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <!-- Latency Comparison (5 cols) -->
+          <article class="lg:col-span-5 bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant rounded-lg p-6 flex flex-col justify-between gap-4">
+            <header class="flex items-center justify-between gap-2">
+              <div class="flex flex-col gap-0.5">
+                <h2 class="font-title text-[17px] font-semibold text-light-on-surface">Latency p50 / p95 (Cache Hit vs. Miss)</h2>
+                <p id="latencySubtitle" class="font-mono text-[12px] text-light-on-surface-variant">Hits: 0 · Misses: 0</p>
+              </div>
+              <span class="font-mono text-[12px] text-light-on-surface-variant border border-light-outline-variant px-2.5 py-0.5 rounded-full">ms</span>
+            </header>
+            <div class="relative h-56">
+              <canvas id="latencyChart"></canvas>
+            </div>
+          </article>
+
+          <!-- Cache Hit Rate Over Time (7 cols) -->
+          <article class="lg:col-span-7 bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant rounded-lg p-6 flex flex-col justify-between gap-4">
+            <header class="flex items-center justify-between gap-2">
+              <div class="flex flex-col gap-0.5">
+                <h2 class="font-title text-[17px] font-semibold text-light-on-surface">Cache Hit Rate Over Time</h2>
+                <p class="font-body text-[13px] text-light-on-surface-variant">Cumulative percentage of requests reused</p>
+              </div>
+              <span class="font-mono text-[12px] text-light-on-surface-variant border border-light-outline-variant px-2.5 py-0.5 rounded-full">% Hit Rate</span>
+            </header>
+            <div class="relative h-56">
+              <canvas id="hitRateChart"></canvas>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Row 4: 4/8 Execution Tier Split & Outlier Table -->
+      <section id="splitAndTable" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <!-- Donut Chart (4 cols) -->
+        <article class="lg:col-span-4 bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant rounded-lg p-6 flex flex-col justify-between gap-4">
+          <header class="flex flex-col gap-0.5">
+            <h2 class="font-title text-[17px] font-semibold text-light-on-surface">Small vs. Large vs. Cache Split</h2>
+            <p class="font-body text-[13px] text-light-on-surface-variant">Execution tier breakdown</p>
+          </header>
+
+          <div class="relative h-48 my-1">
+            <canvas id="splitChart"></canvas>
+            <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+              <span id="splitCenterPct" class="font-mono text-[22px] font-bold text-light-on-surface tabular-nums">0%</span>
+              <span class="font-body text-[11px] text-light-on-surface-variant">Cache / Small</span>
+            </div>
+          </div>
+
+          <footer id="splitLegend" class="flex flex-col gap-2 pt-3 border-t border-light-outline-variant font-mono text-[12px] tabular-nums"></footer>
+        </article>
+
+        <!-- Slowest & Most Expensive Table (8 cols) -->
+        <article class="lg:col-span-8 bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant rounded-lg p-6 flex flex-col gap-4">
+          <header class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-col gap-0.5">
+              <h2 class="font-title text-[17px] font-semibold text-light-on-surface">Slowest &amp; Most Expensive Requests</h2>
+              <p class="font-body text-[13px] text-light-on-surface-variant">Top outliers from <code class="font-mono text-[12px]">request_logs</code></p>
+            </div>
+            <div class="bg-light-surface-container-low rounded-full p-1 flex items-center gap-1" role="tablist" aria-label="Outlier view">
+              <button id="tabSlowest" type="button" role="tab" aria-selected="true" class="px-3.5 py-1 rounded-full bg-light-primary text-light-on-primary font-label text-[12px] font-semibold cursor-pointer transition-colors">Slowest</button>
+              <button id="tabExpensive" type="button" role="tab" aria-selected="false" class="px-3.5 py-1 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-label text-[12px] font-semibold cursor-pointer transition-colors">Most Expensive</button>
+            </div>
+          </header>
+
+          <div class="w-full overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-light-outline-variant text-light-on-surface-variant font-label text-[11px] uppercase tracking-wider">
+                  <th scope="col" class="py-2.5 pr-4">Question</th>
+                  <th scope="col" class="py-2.5 px-3">Route</th>
+                  <th scope="col" class="py-2.5 px-3">Model</th>
+                  <th scope="col" class="py-2.5 px-3 text-right">Tokens</th>
+                  <th scope="col" class="py-2.5 px-3 text-right">Cost</th>
+                  <th scope="col" class="py-2.5 pl-3 text-right">Latency</th>
+                </tr>
+              </thead>
+              <tbody id="requestsTableBody" class="divide-y divide-light-outline-variant font-mono text-[12px] tabular-nums"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+    </div>
+
+    <!-- ==================== VIEW: CHAT ==================== -->
+    <div id="view-chat" class="hidden flex-1 flex flex-col gap-5">
+      <section class="flex flex-wrap items-end justify-between gap-4 pt-2">
+        <div class="flex flex-col gap-1">
+          <h1 class="font-display text-[34px] sm:text-[40px] leading-tight font-bold tracking-[-0.75px] text-light-on-surface">Chat</h1>
+          <p class="font-body text-[15px] text-light-on-surface-variant">
+            Upload PDFs, ask questions, and inspect live semantic cache &amp; routing metadata.
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-surface-container-low text-light-on-surface font-mono text-[12px]">
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">tune</span>
+            <span>Cosine ≥ 0.90</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-surface-container-low text-light-on-surface font-mono text-[12px]">
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">schedule</span>
+            <span>7d TTL</span>
+          </span>
+        </div>
+      </section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start flex-1">
+        <!-- Left Rail (4 cols) -->
+        <aside class="lg:col-span-4 flex flex-col gap-5">
+          <!-- Active Collection Obsidian Card -->
+          <article class="bg-light-inverse-surface text-light-inverse-on-surface rounded-lg p-6 flex flex-col gap-4">
+            <header class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px] text-light-inverse-on-surface-muted" aria-hidden="true">database</span>
+                <h2 class="font-title text-[17px] font-semibold text-light-inverse-on-surface">Active Collection</h2>
+              </div>
+              <span class="font-mono text-[12px] text-light-inverse-on-surface-muted border border-dark-outline-variant px-2.5 py-0.5 rounded-full">FAISS</span>
+            </header>
+
+            <div class="flex flex-col gap-3">
+              <label class="flex flex-col gap-1.5">
+                <span class="font-label text-[12px] font-semibold text-light-inverse-on-surface-muted">Selected Index</span>
+                <select id="chatCollection" class="w-full rounded-full bg-dark-surface-container border border-dark-outline-variant px-4 py-2.5 font-mono text-[13px] text-light-inverse-on-surface focus:border-light-inverse-on-surface focus:ring-1 focus:ring-light-inverse-on-surface cursor-pointer"></select>
+              </label>
+
+              <form id="createCollectionForm" class="flex items-center gap-2">
+                <input id="newCollectionId" type="text" required placeholder="New collection id..." aria-label="New collection id" class="flex-1 min-w-0 rounded-full bg-dark-surface-container border border-dark-outline-variant px-4 py-2 font-mono text-[13px] text-light-inverse-on-surface placeholder:text-light-inverse-on-surface-muted focus:border-light-inverse-on-surface focus:ring-1 focus:ring-light-inverse-on-surface" />
+                <button type="submit" class="shrink-0 px-4 py-2 rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-[13px] font-semibold hover:bg-light-surface-container-low transition-colors cursor-pointer">Create</button>
+              </form>
+            </div>
+
+            <footer class="pt-3 border-t border-dark-outline-variant grid grid-cols-3 gap-2">
+              <div class="flex flex-col">
+                <span class="font-label text-[11px] text-light-inverse-on-surface-muted">Version</span>
+                <span id="chatColVersion" class="font-mono text-[13px] text-light-inverse-on-surface tabular-nums">doc_v1</span>
+              </div>
+              <div class="flex flex-col">
+                <span class="font-label text-[11px] text-light-inverse-on-surface-muted">Index</span>
+                <span class="font-mono text-[13px] text-light-inverse-on-surface">FlatIP</span>
+              </div>
+              <div class="flex flex-col">
+                <span class="font-label text-[11px] text-light-inverse-on-surface-muted">Embedder</span>
+                <span class="font-mono text-[13px] text-light-inverse-on-surface">MiniLM</span>
+              </div>
+            </footer>
+          </article>
+
+          <!-- Upload PDF Card -->
+          <article class="bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant rounded-lg p-6 flex flex-col gap-4">
+            <header class="flex flex-col gap-1">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="font-title text-[17px] font-semibold text-light-on-surface">Upload PDF</h2>
+                <span class="font-mono text-[12px] text-light-on-surface-variant">IndexFlatIP</span>
+              </div>
+              <p class="font-body text-[13px] text-light-on-surface-variant">
+                Adds chunks to FAISS and bumps <code class="font-mono text-[12px] bg-light-surface-container-low px-1.5 py-0.5 rounded-sm">doc_version</code> to invalidate stale cache entries.
+              </p>
+            </header>
+
+            <form id="uploadPdfForm" class="flex flex-col gap-3">
+              <label class="flex flex-col items-center justify-center gap-1 p-5 rounded-md border border-dashed border-light-outline bg-light-surface-container-low hover:bg-light-surface-container cursor-pointer transition-colors text-center">
+                <span class="material-symbols-outlined text-[24px] text-light-on-surface-variant" aria-hidden="true">upload_file</span>
+                <span id="pdfFileLabel" class="font-label text-[13px] font-semibold text-light-on-surface">Choose PDF file or drop here</span>
+                <span class="font-mono text-[11px] text-light-on-surface-variant">PDF · Chunked &amp; embedded locally</span>
+                <input id="pdfFileInput" type="file" accept=".pdf,application/pdf" required class="sr-only" />
+              </label>
+
+              <button id="uploadPdfBtn" type="submit" class="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-light-primary text-light-on-primary hover:opacity-90 disabled:opacity-50 transition-opacity cursor-pointer font-label text-[14px] font-semibold">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">bolt</span>
+                <span>Index PDF</span>
+              </button>
+              <div id="uploadStatus" class="hidden font-mono text-[12px] text-light-on-surface-variant text-center"></div>
+            </form>
+          </article>
+        </aside>
+
+        <!-- Right Workspace: Conversation (8 cols) -->
+        <section class="lg:col-span-8 bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant rounded-lg p-6 flex flex-col gap-4 min-h-[620px] max-h-[76vh]">
+          <header class="flex items-center justify-between gap-4 pb-4 border-b border-light-outline-variant">
+            <div class="flex flex-col gap-0.5">
+              <h2 class="font-title text-[17px] font-semibold text-light-on-surface">Conversation</h2>
+              <p class="font-body text-[13px] text-light-on-surface-variant">Every query updates Dashboard metrics in real time</p>
+            </div>
+            <button id="clearChatBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-4 py-1.5 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low transition-colors cursor-pointer font-label text-[13px] font-semibold">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete_sweep</span>
+              <span>Clear Chat</span>
+            </button>
+          </header>
+
+          <div id="chatMessages" class="flex-1 overflow-y-auto flex flex-col gap-4 py-2">
+            <div class="p-4 rounded-lg bg-light-surface-container-low border border-light-outline-variant font-body text-[14px] text-light-on-surface-variant">
+              Select a collection on the left and ask a question below. Repeat or rephrase a question to observe a <span class="font-semibold text-light-on-emerald-container">cache hit</span> (&lt;200 ms, $0.00).
+            </div>
+          </div>
+
+          <form id="chatForm" class="pt-4 border-t border-light-outline-variant flex items-center gap-2">
+            <label for="chatInput" class="sr-only">Ask a question about your documents</label>
+            <input id="chatInput" type="text" required placeholder="Ask a question about your documents..." class="flex-1 rounded-full bg-light-surface-container-low border border-light-outline-variant px-5 py-3 font-body text-[15px] text-light-on-surface placeholder:text-light-outline focus:bg-light-surface-container-lowest focus:border-light-primary focus:ring-1 focus:ring-light-primary" />
+            <button id="chatSendBtn" type="submit" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-light-primary text-light-on-primary hover:opacity-90 disabled:opacity-50 transition-opacity cursor-pointer font-label text-[14px] font-semibold">
+              <span>Send</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_upward</span>
+            </button>
+          </form>
+        </section>
+      </div>
+    </div>
+
+    <!-- ==================== VIEW: ABOUT US ==================== -->
+    <div id="view-about" class="hidden flex flex-col gap-6">
+      <section class="flex flex-col gap-1 pt-2">
+        <h1 class="font-display text-[34px] sm:text-[40px] leading-tight font-bold tracking-[-0.75px] text-light-on-surface">About Us</h1>
+        <p class="font-body text-[15px] text-light-on-surface-variant">
+          How Sieve cuts LLM cost and latency without sacrificing answer quality.
+        </p>
+      </section>
+
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <article class="lg:col-span-7 bg-light-inverse-surface text-light-inverse-on-surface rounded-lg p-7 flex flex-col justify-between gap-6">
+          <div class="flex flex-col gap-4">
+            <div>
+              <span class="inline-flex items-center px-3 py-1 rounded-full bg-dark-surface-container border border-dark-outline-variant font-label text-[12px] font-semibold text-light-inverse-on-surface-muted">Why Sieve</span>
+            </div>
+            <h2 class="font-headline text-[28px] sm:text-[30px] leading-9 font-bold tracking-[-0.5px] text-light-inverse-on-surface">
+              Stop sending every question to your most expensive LLM.
+            </h2>
+            <p class="font-body text-[15px] text-light-inverse-on-surface-muted max-w-prose">
+              Standard RAG pipelines treat every query identically—even reworded repeats and simple factual lookups hit a large frontier model. Sieve combines a FAISS-backed semantic cache, rule-based cost-aware routing with automatic escalation, and full SQLite observability so every millisecond and dollar is measurable.
+            </p>
+          </div>
+
+          <footer class="pt-4 border-t border-dark-outline-variant grid grid-cols-3 gap-4">
+            <div class="flex flex-col gap-0.5">
+              <span class="font-mono text-[14px] font-semibold text-light-inverse-on-surface">≥ 0.90</span>
+              <span class="font-body text-[13px] text-light-inverse-on-surface-muted">Cosine similarity</span>
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <span class="font-mono text-[14px] font-semibold text-light-inverse-on-surface">7 Days</span>
+              <span class="font-body text-[13px] text-light-inverse-on-surface-muted">Cache entry TTL</span>
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <span class="font-mono text-[14px] font-semibold text-emerald-live">100%</span>
+              <span class="font-body text-[13px] text-light-inverse-on-surface-muted">SQLite telemetry</span>
+            </div>
+          </footer>
+        </article>
+
+        <article class="lg:col-span-5 bg-light-surface-container-low text-light-on-surface rounded-lg p-7 flex flex-col justify-between gap-4">
+          <header>
+            <span class="inline-flex items-center px-3 py-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-[12px] font-semibold text-light-on-surface">Core Stack</span>
+          </header>
+
+          <dl class="divide-y divide-light-outline-variant flex-1 flex flex-col justify-center">
+            <div class="py-3.5 flex items-center justify-between gap-4">
+              <dt class="font-body text-[14px] text-light-on-surface-variant">API &amp; UI</dt>
+              <dd class="font-mono text-[14px] text-light-on-surface">FastAPI + Tailwind</dd>
+            </div>
+            <div class="py-3.5 flex items-center justify-between gap-4">
+              <dt class="font-body text-[14px] text-light-on-surface-variant">Embeddings</dt>
+              <dd class="font-mono text-[14px] text-light-on-surface">all-MiniLM-L6-v2</dd>
+            </div>
+            <div class="py-3.5 flex items-center justify-between gap-4">
+              <dt class="font-body text-[14px] text-light-on-surface-variant">Vector Search</dt>
+              <dd class="font-mono text-[14px] text-light-on-surface">FAISS IndexFlatIP</dd>
+            </div>
+            <div class="py-3.5 flex items-center justify-between gap-4">
+              <dt class="font-body text-[14px] text-light-on-surface-variant">Storage &amp; Logs</dt>
+              <dd class="font-mono text-[14px] text-light-on-surface">SQLite</dd>
+            </div>
+          </dl>
+        </article>
+      </section>
+
+      <section class="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
+        <article class="bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant rounded-lg p-6 flex flex-col gap-2">
+          <h3 class="font-title text-[17px] font-semibold text-light-on-surface">1. Semantic Cache</h3>
+          <p class="font-body text-[14px] text-light-on-surface-variant">
+            Matches reworded questions via normalized cosine similarity (≥0.90) while enforcing <code class="font-mono text-[12px] bg-light-surface-container-low px-1.5 py-0.5 rounded-sm">collection_id</code>, <code class="font-mono text-[12px] bg-light-surface-container-low px-1.5 py-0.5 rounded-sm">doc_version</code>, and 7-day TTL so stale answers are never served.
+          </p>
+        </article>
+
+        <article class="bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant rounded-lg p-6 flex flex-col gap-2">
+          <h3 class="font-title text-[17px] font-semibold text-light-on-surface">2. Cost-Aware Routing</h3>
+          <p class="font-body text-[14px] text-light-on-surface-variant">
+            Simple lookups go to the fast small model; multi-part, long, or analytical questions route to the large model—with automatic escalation if the small model is unsure.
+          </p>
+        </article>
+
+        <article class="bg-light-surface-container text-light-on-surface rounded-lg p-6 flex flex-col gap-2">
+          <h3 class="font-title text-[17px] font-semibold text-light-on-surface">3. Observable by Default</h3>
+          <p class="font-body text-[14px] text-light-on-surface-variant">
+            Every request logs input/output tokens, USD cost, latency, route, escalation flag, and experiment mode (<code class="font-mono text-[12px] bg-light-surface-container-lowest px-1.5 py-0.5 rounded-sm">baseline</code>, <code class="font-mono text-[12px] bg-light-surface-container-lowest px-1.5 py-0.5 rounded-sm">cache</code>, <code class="font-mono text-[12px] bg-light-surface-container-lowest px-1.5 py-0.5 rounded-sm">cache_route</code>).
+          </p>
+        </article>
+      </section>
+    </div>
+  </main>
+
+  <!-- Slide-Over Drawer: Quick Ask (available on Dashboard & About Us) -->
+  <div id="drawerBackdrop" class="hidden fixed inset-0 z-40 bg-black/30 backdrop-blur-[1px]" aria-hidden="true"></div>
+  <aside id="askDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" class="hidden fixed inset-y-0 right-0 z-50 w-full max-w-lg bg-light-surface-container-lowest border-l border-light-outline-variant shadow-2xl flex flex-col">
+    <div class="px-6 py-4 border-b border-light-outline-variant flex items-center justify-between">
+      <div>
+        <h2 id="drawerTitle" class="font-title text-[17px] font-semibold text-light-on-surface">Ask Sieve</h2>
+        <p class="font-body text-[13px] text-light-on-surface-variant">Run a live query and watch metrics update immediately</p>
+      </div>
+      <button id="closeDrawerBtn" type="button" aria-label="Close drawer" class="p-2 rounded-full text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low cursor-pointer">
+        <span class="material-symbols-outlined text-[20px]">close</span>
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-6 space-y-5">
+      <form id="askForm" class="space-y-4">
+        <div>
+          <label for="askCollection" class="block font-label text-[12px] font-semibold text-light-on-surface-variant mb-1.5">Collection</label>
+          <select id="askCollection" required class="w-full h-10 px-3.5 rounded-xl border border-light-outline-variant bg-light-surface-container-low text-sm font-mono text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"></select>
+        </div>
+
+        <div>
+          <label for="askQuestionInput" class="block font-label text-[12px] font-semibold text-light-on-surface-variant mb-1.5">Question</label>
+          <textarea id="askQuestionInput" rows="3" required placeholder="e.g., What is Word Sense Disambiguation?" class="w-full px-3.5 py-2.5 rounded-xl border border-light-outline-variant bg-light-surface-container-low text-sm text-light-on-surface placeholder:text-light-outline focus:bg-light-surface-container-lowest focus:border-light-primary focus:ring-1 focus:ring-light-primary"></textarea>
+        </div>
+
+        <button id="askSubmitBtn" type="submit" class="w-full h-10 rounded-full bg-light-primary text-light-on-primary text-sm font-semibold hover:opacity-90 disabled:opacity-50 transition-opacity cursor-pointer">
+          Send Query
+        </button>
+      </form>
+
+      <div id="askError" class="hidden p-3.5 rounded-xl border border-rose-200 bg-rose-50 text-xs text-rose-800"></div>
+
+      <div id="askResult" class="hidden space-y-3 pt-3 border-t border-light-outline-variant">
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span id="resRouteBadge"></span>
+          <span id="resModel" class="font-mono text-light-on-surface-variant"></span>
+          <span id="resCost" class="font-mono text-light-on-surface tabular-nums"></span>
+          <span id="resLatency" class="font-mono text-light-on-surface tabular-nums"></span>
+        </div>
+        <div id="resAnswer" class="p-4 rounded-lg bg-light-surface-container-low border border-light-outline-variant text-sm text-light-on-surface whitespace-pre-wrap leading-relaxed"></div>
+        <div id="resSources" class="font-mono text-[12px] text-light-on-surface-variant"></div>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    const state = {
+      view: 'dashboard',
+      mode: '',
+      stats: null,
+      collections: [],
+      activeTab: 'slowest',
+      charts: { cost: null, latency: null, hitRate: null, split: null },
+    };
+
+    const MONO = {
+      obsidian: '#141414',
+      graphite: '#5E5E5A',
+      stone: '#D8D6CF',
+      softFill: 'rgba(236, 234, 228, 0.75)',
+      grid: '#E5E3DC',
+    };
+
+    function showToast(message) {
+      const el = document.getElementById('toast');
+      el.textContent = message;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    function fmtUsd(val) {
+      const num = Number(val || 0);
+      if (num === 0) return '$0.00';
+      if (num < 0.01) return '$' + num.toFixed(6);
+      return '$' + num.toFixed(4);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function routeBadgeHtml(route, escalated) {
+      const styles = {
+        cache: 'bg-light-emerald-container text-light-on-emerald-container border-transparent',
+        small: 'bg-light-surface-container-low text-light-on-surface border-light-outline-variant',
+        large: 'bg-light-primary text-light-on-primary border-light-primary',
+      };
+      const cls = styles[route] || 'bg-light-surface-container-low text-light-on-surface border-light-outline-variant';
+      const esc = escalated
+        ? ' <span class="px-2 py-0.5 rounded-full bg-light-amber-container text-light-on-amber-container font-mono text-[11px]">escalated</span>'
+        : '';
+      return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full border font-mono text-[11px] ${cls}">${escapeHtml(route)}</span>${esc}`;
+    }
+
+    function updateCollectionMeta() {
+      const cid = document.getElementById('chatCollection').value;
+      const found = state.collections.find(c => c.id === cid);
+      document.getElementById('chatColVersion').textContent = found ? `doc_v${found.doc_version}` : '—';
+    }
+
+    async function loadCollections() {
+      const res = await fetch('/collections');
+      const cols = await res.json();
+      state.collections = cols;
+
+      const filterSelect = document.getElementById('collectionFilter');
+      const askSelect = document.getElementById('askCollection');
+      const chatSelect = document.getElementById('chatCollection');
+      const prevFilter = filterSelect.value;
+      const prevAsk = askSelect.value;
+      const prevChat = chatSelect.value;
+
+      filterSelect.innerHTML = '<option value="">All collections</option>';
+      askSelect.innerHTML = '';
+      chatSelect.innerHTML = '';
+
+      if (cols.length === 0) {
+        askSelect.innerHTML = '<option value="">No collections found</option>';
+        chatSelect.innerHTML = '<option value="">No collections found</option>';
+      } else {
+        for (const c of cols) {
+          const label = `${c.id} (v${c.doc_version})`;
+          [filterSelect, askSelect, chatSelect].forEach(sel => {
+            const opt = document.createElement('option');
+            opt.value = c.id;
+            opt.textContent = label;
+            sel.appendChild(opt);
+          });
+        }
+      }
+      if ([...filterSelect.options].some(o => o.value === prevFilter)) filterSelect.value = prevFilter;
+      if ([...askSelect.options].some(o => o.value === prevAsk)) askSelect.value = prevAsk;
+      if ([...chatSelect.options].some(o => o.value === prevChat)) chatSelect.value = prevChat;
+      updateCollectionMeta();
+    }
+
+    async function loadStats() {
+      const collectionId = document.getElementById('collectionFilter').value;
+      const params = new URLSearchParams();
+      if (state.mode) params.set('mode', state.mode);
+      if (collectionId) params.set('collection_id', collectionId);
+
+      const url = '/stats' + (params.toString() ? `?${params.toString()}` : '');
+      const res = await fetch(url);
+      const data = await res.json();
+      state.stats = data;
+      renderAll(data);
+    }
+
+    function renderAll(data) {
+      const s = data.summary;
+      document.getElementById('liveCountPill').textContent = `${s.total_requests} logged`;
+      document.getElementById('kpiTotalRequests').textContent = s.total_requests.toLocaleString();
+      document.getElementById('kpiRingCount').textContent = s.total_requests > 99 ? '99+' : String(s.total_requests);
+      document.getElementById('kpiTotalCost').textContent = fmtUsd(s.total_cost_usd);
+      document.getElementById('kpiTotalCostSub').textContent = `Across ${s.total_requests} requests`;
+      document.getElementById('kpiEscalated').textContent = `${s.escalated_count} escalated`;
+      document.getElementById('kpiAvgCost').textContent = fmtUsd(s.avg_cost_usd);
+      document.getElementById('kpiHitRate').textContent = `${s.cache_hit_rate.toFixed(1)}%`;
+      document.getElementById('kpiAvgLatency').textContent = `Avg latency: ${Math.round(s.avg_latency_ms).toLocaleString()} ms`;
+
+      const empty = s.total_requests === 0;
+      document.getElementById('emptyState').classList.toggle('hidden', !empty);
+      document.getElementById('chartsGrid').classList.toggle('hidden', empty);
+      document.getElementById('splitAndTable').classList.toggle('hidden', empty);
+      if (empty) return;
+
+      const totalArc = 270.18;
+      const pct = Math.max(0, Math.min(100, s.cache_hit_rate));
+      document.getElementById('gaugeArc').setAttribute('stroke-dashoffset', (totalArc * (1 - pct / 100)).toFixed(2));
+      document.getElementById('gaugePct').textContent = `${pct.toFixed(1)}%`;
+
+      const lp = data.latency_percentiles;
+      document.getElementById('gaugeHitLatency').textContent = `${lp.cache_hit.p50} / ${lp.cache_hit.p95} ms`;
+      document.getElementById('gaugeMissLatency').textContent = `${lp.cache_miss.p50} / ${lp.cache_miss.p95} ms`;
+
+      renderCostChart(data.cost_over_time);
+      renderLatencyChart(lp);
+      renderHitRateChart(data.cache_hit_rate_over_time);
+      renderSplitChart(data.route_split, s.total_requests);
+      renderTable();
+    }
+
+    function destroyChart(key) {
+      if (state.charts[key]) {
+        state.charts[key].destroy();
+        state.charts[key] = null;
+      }
+    }
+
+    const darkTooltip = {
+      backgroundColor: '#141414',
+      titleColor: '#F7F6F2',
+      bodyColor: '#E5E3DC',
+      padding: 10,
+      cornerRadius: 10,
+      displayColors: true,
+    };
+
+    function renderCostChart(series) {
+      destroyChart('cost');
+      const ctx = document.getElementById('costChart').getContext('2d');
+      state.charts.cost = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: series.map(p => `#${p.index}`),
+          datasets: [
+            {
+              label: 'Request Cost (USD)',
+              data: series.map(p => p.cost_usd),
+              borderColor: MONO.obsidian,
+              backgroundColor: MONO.softFill,
+              borderWidth: 2.25,
+              tension: 0.25,
+              fill: true,
+              pointRadius: series.length > 40 ? 0 : 3.5,
+              pointBackgroundColor: MONO.obsidian,
+              yAxisID: 'y',
+            },
+            {
+              label: 'Cumulative Cost (USD)',
+              data: series.map(p => p.cumulative_cost_usd),
+              borderColor: MONO.graphite,
+              borderWidth: 1.75,
+              borderDash: [4, 4],
+              tension: 0.25,
+              fill: false,
+              pointRadius: 0,
+              yAxisID: 'y1',
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            tooltip: darkTooltip,
+            legend: { position: 'bottom', labels: { boxWidth: 10, usePointStyle: true, font: { size: 11 } } },
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { maxTicksLimit: 10 } },
+            y: {
+              position: 'left',
+              grid: { color: MONO.grid },
+              ticks: { callback: v => '$' + Number(v).toFixed(5) },
+            },
+            y1: {
+              position: 'right',
+              grid: { drawOnChartArea: false },
+              ticks: { callback: v => '$' + Number(v).toFixed(4) },
+            },
+          },
+        },
+      });
+    }
+
+    function renderLatencyChart(lp) {
+      destroyChart('latency');
+      document.getElementById('latencySubtitle').textContent =
+        `Hits: ${lp.cache_hit.count} · Misses: ${lp.cache_miss.count}`;
+      const ctx = document.getElementById('latencyChart').getContext('2d');
+      state.charts.latency = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Cache Hit', 'Cache Miss'],
+          datasets: [
+            {
+              label: 'p50 (ms)',
+              data: [lp.cache_hit.p50, lp.cache_miss.p50],
+              backgroundColor: MONO.stone,
+              borderRadius: 6,
+            },
+            {
+              label: 'p95 (ms)',
+              data: [lp.cache_hit.p95, lp.cache_miss.p95],
+              backgroundColor: MONO.obsidian,
+              borderRadius: 6,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            tooltip: darkTooltip,
+            legend: { position: 'bottom', labels: { boxWidth: 10, usePointStyle: true, font: { size: 11 } } },
+          },
+          scales: {
+            x: { grid: { display: false } },
+            y: {
+              beginAtZero: true,
+              grid: { color: MONO.grid },
+              ticks: { callback: v => `${v} ms` },
+            },
+          },
+        },
+      });
+    }
+
+    function renderHitRateChart(series) {
+      destroyChart('hitRate');
+      const ctx = document.getElementById('hitRateChart').getContext('2d');
+      state.charts.hitRate = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: series.map(p => `#${p.index}`),
+          datasets: [
+            {
+              label: 'Cumulative Hit Rate (%)',
+              data: series.map(p => p.hit_rate_pct),
+              borderColor: MONO.obsidian,
+              backgroundColor: MONO.softFill,
+              borderWidth: 2.25,
+              tension: 0.25,
+              fill: true,
+              pointRadius: series.length > 40 ? 0 : 3.5,
+              pointBackgroundColor: MONO.obsidian,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            tooltip: darkTooltip,
+            legend: { position: 'bottom', labels: { boxWidth: 10, usePointStyle: true, font: { size: 11 } } },
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { maxTicksLimit: 10 } },
+            y: {
+              min: 0,
+              max: 100,
+              grid: { color: MONO.grid },
+              ticks: { callback: v => `${v}%` },
+            },
+          },
+        },
+      });
+    }
+
+    function renderSplitChart(split, total) {
+      destroyChart('split');
+      const ctx = document.getElementById('splitChart').getContext('2d');
+      state.charts.split = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Cache', 'Small Model', 'Large Model'],
+          datasets: [
+            {
+              data: [split.cache, split.small, split.large],
+              backgroundColor: [MONO.obsidian, '#787770', '#E5E3DC'],
+              borderWidth: 3,
+              borderColor: '#FFFFFF',
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '70%',
+          plugins: { legend: { display: false }, tooltip: darkTooltip },
+        },
+      });
+
+      const cheapPct = total ? (((split.cache + split.small) / total) * 100).toFixed(0) : '0';
+      document.getElementById('splitCenterPct').textContent = `${cheapPct}%`;
+
+      const items = [
+        { label: 'Cache Hits', count: split.cache, dot: 'bg-light-primary' },
+        { label: 'Small Model', count: split.small, dot: 'bg-light-outline' },
+        { label: 'Large Model', count: split.large, dot: 'bg-light-surface-container' },
+      ];
+      document.getElementById('splitLegend').innerHTML = items
+        .map(item => {
+          const pct = total ? ((item.count / total) * 100).toFixed(1) : '0.0';
+          return `
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center gap-2 font-body text-[13px] text-light-on-surface"><span class="w-2.5 h-2.5 rounded-full ${item.dot}"></span><span>${item.label}</span></span>
+              <span class="text-light-on-surface-variant">${item.count} (${pct}%)</span>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function renderTable() {
+      if (!state.stats) return;
+      const rows =
+        state.activeTab === 'slowest'
+          ? state.stats.slowest_requests
+          : state.stats.most_expensive_requests;
+
+      const tbody = document.getElementById('requestsTableBody');
+      tbody.innerHTML = rows
+        .map(
+          r => `
+          <tr class="hover:bg-light-surface-container-low transition-colors">
+            <td class="py-3 pr-4 max-w-xs truncate font-body text-[13px] text-light-on-surface" title="${escapeHtml(r.question)}">${escapeHtml(r.question)}</td>
+            <td class="py-3 px-3"><div class="inline-flex items-center gap-1.5">${routeBadgeHtml(r.route, Boolean(r.escalated))}</div></td>
+            <td class="py-3 px-3 text-light-on-surface-variant">${escapeHtml(r.model)}</td>
+            <td class="py-3 px-3 text-right text-light-on-surface-variant">${r.input_tokens} / ${r.output_tokens}</td>
+            <td class="py-3 px-3 text-right text-light-on-surface">${fmtUsd(r.cost_usd)}</td>
+            <td class="py-3 pl-3 text-right text-light-on-surface">${Number(r.latency_ms).toLocaleString()} ms</td>
+          </tr>
+        `
+        )
+        .join('');
+    }
+
+    function setTab(tab) {
+      state.activeTab = tab;
+      const slowBtn = document.getElementById('tabSlowest');
+      const expBtn = document.getElementById('tabExpensive');
+      const activeCls = 'px-3.5 py-1 rounded-full bg-light-primary text-light-on-primary font-label text-[12px] font-semibold cursor-pointer transition-colors';
+      const inactiveCls = 'px-3.5 py-1 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-label text-[12px] font-semibold cursor-pointer transition-colors';
+      slowBtn.className = tab === 'slowest' ? activeCls : inactiveCls;
+      expBtn.className = tab === 'expensive' ? activeCls : inactiveCls;
+      slowBtn.setAttribute('aria-selected', String(tab === 'slowest'));
+      expBtn.setAttribute('aria-selected', String(tab === 'expensive'));
+      renderTable();
+    }
+
+    function switchView(view) {
+      state.view = view;
+      ['chat', 'dashboard', 'about'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+      });
+      document.querySelectorAll('.nav-pill').forEach(btn => {
+        const active = btn.dataset.view === view;
+        btn.className = active
+          ? 'nav-pill px-5 py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-[14px] font-semibold cursor-pointer transition-colors'
+          : 'nav-pill px-5 py-1.5 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-label text-[14px] font-semibold cursor-pointer transition-colors';
+      });
+      // Hide "Ask Question" button & live pill on Chat view (matches prototype)
+      document.getElementById('headerRightActions').classList.toggle('hidden', view === 'chat');
+      if (view === 'dashboard') loadStats();
+    }
+
+    function toggleDrawer(open) {
+      document.getElementById('drawerBackdrop').classList.toggle('hidden', !open);
+      document.getElementById('askDrawer').classList.toggle('hidden', !open);
+      if (open) document.getElementById('askQuestionInput').focus();
+    }
+
+    document.getElementById('brandHomeBtn').addEventListener('click', () => switchView('dashboard'));
+    document.querySelectorAll('.nav-pill').forEach(btn => {
+      btn.addEventListener('click', () => switchView(btn.dataset.view));
+    });
+
+    document.querySelectorAll('.mode-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.mode = btn.dataset.mode;
+        document.querySelectorAll('.mode-pill').forEach(p => {
+          const active = p === btn;
+          p.className = active
+            ? 'mode-pill px-3.5 py-1 rounded-full bg-light-primary text-light-on-primary font-mono text-[12px] cursor-pointer transition-colors'
+            : 'mode-pill px-3.5 py-1 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-mono text-[12px] cursor-pointer transition-colors';
+        });
+        loadStats();
+      });
+    });
+
+    document.getElementById('collectionFilter').addEventListener('change', loadStats);
+    document.getElementById('chatCollection').addEventListener('change', updateCollectionMeta);
+    document.getElementById('refreshBtn').addEventListener('click', async () => {
+      await Promise.all([loadCollections(), loadStats()]);
+      showToast('Dashboard metrics refreshed');
+    });
+
+    document.getElementById('clearCacheBtn').addEventListener('click', async () => {
+      const res = await fetch('/cache/clear', { method: 'POST' });
+      const data = await res.json();
+      showToast(`Cleared ${data.cleared} cached entries`);
+    });
+
+    document.getElementById('tabSlowest').addEventListener('click', () => setTab('slowest'));
+    document.getElementById('tabExpensive').addEventListener('click', () => setTab('expensive'));
+
+    document.getElementById('openDrawerBtn').addEventListener('click', () => toggleDrawer(true));
+    document.getElementById('closeDrawerBtn').addEventListener('click', () => toggleDrawer(false));
+    document.getElementById('drawerBackdrop').addEventListener('click', () => toggleDrawer(false));
+
+    document.getElementById('askForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const collectionId = document.getElementById('askCollection').value;
+      const question = document.getElementById('askQuestionInput').value.trim();
+      const errBox = document.getElementById('askError');
+      const resBox = document.getElementById('askResult');
+      const btn = document.getElementById('askSubmitBtn');
+
+      errBox.classList.add('hidden');
+      if (!collectionId) {
+        errBox.textContent = 'Select or create a collection first.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Running...';
+      try {
+        const resp = await fetch('/ask', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ collection_id: collectionId, question }),
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.detail || 'Request failed');
+
+        const m = data.meta;
+        document.getElementById('resRouteBadge').innerHTML = routeBadgeHtml(m.route, Boolean(m.escalated));
+        document.getElementById('resModel').textContent = m.model;
+        document.getElementById('resCost').textContent = fmtUsd(m.cost_usd);
+        document.getElementById('resLatency').textContent = `${m.latency_ms} ms`;
+        document.getElementById('resAnswer').textContent = data.answer;
+        document.getElementById('resSources').textContent =
+          data.sources && data.sources.length
+            ? 'Sources: ' + data.sources.map(s => `${s.doc} (p.${s.page})`).join(', ')
+            : 'No sources returned';
+        resBox.classList.remove('hidden');
+        await loadStats();
+      } catch (err) {
+        errBox.textContent = err.message || 'Failed to query Sieve';
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Send Query';
+      }
+    });
+
+    document.getElementById('createCollectionForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const input = document.getElementById('newCollectionId');
+      const cid = input.value.trim();
+      if (!cid) return;
+      const res = await fetch('/collections', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: cid }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.detail || 'Could not create collection');
+        return;
+      }
+      input.value = '';
+      await loadCollections();
+      document.getElementById('chatCollection').value = cid;
+      updateCollectionMeta();
+      showToast(`Created collection "${cid}"`);
+    });
+
+    document.getElementById('pdfFileInput').addEventListener('change', e => {
+      const f = e.target.files[0];
+      document.getElementById('pdfFileLabel').textContent = f ? f.name : 'Choose PDF file or drop here';
+    });
+
+    document.getElementById('uploadPdfForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const cid = document.getElementById('chatCollection').value;
+      const fileInput = document.getElementById('pdfFileInput');
+      const btn = document.getElementById('uploadPdfBtn');
+      const status = document.getElementById('uploadStatus');
+      if (!cid || !fileInput.files.length) return;
+
+      const form = new FormData();
+      form.append('file', fileInput.files[0]);
+      btn.disabled = true;
+      try {
+        const res = await fetch(`/collections/${encodeURIComponent(cid)}/documents`, { method: 'POST', body: form });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Upload failed');
+        status.textContent = `Indexed ${data.chunks_added} chunks (doc_v${data.doc_version})`;
+        status.classList.remove('hidden');
+        fileInput.value = '';
+        document.getElementById('pdfFileLabel').textContent = 'Choose PDF file or drop here';
+        await loadCollections();
+        showToast(`Uploaded ${data.filename}`);
+      } catch (err) {
+        showToast(err.message || 'Upload failed');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('clearChatBtn').addEventListener('click', () => {
+      document.getElementById('chatMessages').innerHTML = '';
+    });
+
+    document.getElementById('chatForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const cid = document.getElementById('chatCollection').value;
+      const input = document.getElementById('chatInput');
+      const btn = document.getElementById('chatSendBtn');
+      const box = document.getElementById('chatMessages');
+      const q = input.value.trim();
+      if (!cid || !q) return;
+
+      box.insertAdjacentHTML(
+        'beforeend',
+        `<div class="flex justify-end"><div class="max-w-[75%] bg-light-primary text-light-on-primary rounded-lg rounded-br-sm px-5 py-3 font-body text-[15px]">${escapeHtml(q)}</div></div>`
+      );
+      input.value = '';
+      box.scrollTop = box.scrollHeight;
+
+      btn.disabled = true;
+      try {
+        const res = await fetch('/ask', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ collection_id: cid, question: q }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Query failed');
+        const m = data.meta;
+        const sourceChips =
+          data.sources && data.sources.length
+            ? data.sources
+                .map(
+                  s =>
+                    `<span class="px-2.5 py-0.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-mono text-[11px] text-light-on-surface-variant">${escapeHtml(s.doc)} · p.${s.page}</span>`
+                )
+                .join('')
+            : '<span class="font-mono text-[11px] text-light-on-surface-variant">None</span>';
+
+        box.insertAdjacentHTML(
+          'beforeend',
+          `<div class="flex justify-start">
+            <div class="max-w-[88%] bg-light-surface-container-low rounded-lg p-5 flex flex-col gap-3 border border-light-outline-variant">
+              <div class="flex flex-wrap items-center justify-between gap-4 pb-2 border-b border-light-outline-variant">
+                <div class="flex items-center gap-2">
+                  ${routeBadgeHtml(m.route, Boolean(m.escalated))}
+                  <span class="font-mono text-[12px] text-light-on-surface-variant">${escapeHtml(m.model)}</span>
+                </div>
+                <div class="flex items-center gap-4 font-mono text-[12px] text-light-on-surface-variant tabular-nums">
+                  <span>${fmtUsd(m.cost_usd)}</span>
+                  <span>${Number(m.latency_ms).toLocaleString()} ms</span>
+                </div>
+              </div>
+              <div class="font-body text-[15px] text-light-on-surface whitespace-pre-wrap leading-relaxed">${escapeHtml(data.answer)}</div>
+              <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                <span class="font-label text-[12px] font-semibold text-light-on-surface-variant mr-1">Sources:</span>
+                ${sourceChips}
+              </div>
+            </div>
+          </div>`
+        );
+        await loadStats();
+      } catch (err) {
+        showToast(err.message || 'Query failed');
+      } finally {
+        btn.disabled = false;
+        box.scrollTop = box.scrollHeight;
+      }
+    });
+
+    (async function init() {
+      await Promise.all([loadCollections(), loadStats()]);
+    })();
+  </script>
+</body>
+</html>

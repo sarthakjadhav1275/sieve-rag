@@ -1,0 +1,200 @@
+{"id": "q001", "question": "What is Word Sense Disambiguation?", "difficulty": "easy", "is_rewording": false, "canonical_id": "q001"}
+{"id": "q002", "question": "Define Word Sense Disambiguation.", "difficulty": "easy", "is_rewording": true, "canonical_id": "q001"}
+{"id": "q003", "question": "What is Lesk's Algorithm?", "difficulty": "easy", "is_rewording": false, "canonical_id": "q003"}
+{"id": "q004", "question": "Explain what Lesk's algorithm does.", "difficulty": "easy", "is_rewording": true, "canonical_id": "q003"}
+{"id": "q005", "question": "What is a gloss in Lesk's Algorithm?", "difficulty": "easy", "is_rewording": false, "canonical_id": "q005"}
+{"id": "q006", "question": "Define gloss in the context of Lesk's algorithm.", "difficulty": "easy", "is_rewording": true, "canonical_id": "q005"}
+{"id": "q007", "question": "How does Lesk's Algorithm select the correct word sense?", "difficulty": "medium", "is_rewording": false, "canonical_id": "q007"}
+{"id": "q008", "question": "How does Lesk's algorithm pick the right meaning of a word?", "difficulty": "medium", "is_rewording": true, "canonical_id": "q007"}
+{"id": "q009", "question": "Explain the bank example used in Lesk's Algorithm.", "difficulty": "medium", "is_rewording": false, "canonical_id": "q009"}
+{"id": "q010", "question": "Describe the river bank vs financial bank example in Lesk's algorithm.", "difficulty": "medium", "is_rewording": true, "canonical_id": "q009"}
+{"id": "q011", "question": "List the advantages of Lesk's Algorithm.", "difficulty": "easy", "is_rewording": false, "canonical_id": "q011"}
+{"id": "q012", "question": "What are the benefits of using Lesk's algorithm?", "difficulty": "easy", "is_rewording": true, "canonical_id": "q011"}
+{"id": "q013", "question": "List the limitations of Lesk's Algorithm.", "difficulty": "easy", "is_rewording": false, "canonical_id": "q013"}
+{"id": "q014", "question": "What are the drawbacks of Lesk's algorithm?", "difficulty": "easy", "is_rewording": true, "canonical_id": "q013"}
+{"id": "q015", "question": "Name four applications of Word Sense Disambiguation.", "difficulty": "easy", "is_rewording": false, "canonical_id": "q015"}
+{"id": "q016", "question": "Where is Word Sense Disambiguation applied?", "difficulty": "easy", "is_rewording": true, "canonical_id": "q015"}
+{"id": "q017", "question": "Why does Lesk's Algorithm struggle with short sentences?", "difficulty": "hard", "is_rewording": false, "canonical_id": "q017"}
+{"id": "q018", "question": "Why does exact-word matching limit Lesk's Algorithm?", "difficulty": "hard", "is_rewording": false, "canonical_id": "q018"}
+{"id": "q019", "question": "Compare Lesk's Algorithm and supervised WSD and explain why they differ.", "difficulty": "hard", "is_rewording": false, "canonical_id": "q019"}
+{"id": "q020", "question": "What is the supervised learning approach for WSD?", "difficulty": "easy", "is_rewording": false, "canonical_id": "q020"}
+{"id": "q021", "question": "Explain supervised WSD.", "difficulty": "easy", "is_rewording": true, "canonical_id": "q020"}
+{"id": "q022", "question": "What training data is required for supervised WSD?", "difficulty": "easy", "is_rewording": false, "canonical_id": "q022"}
+{"id": "q023", "question": "What kind of dataset does supervised WSD need?", "difficulty": "easy", "is_rewording": true, "canonical_id": "q022"}
+{"id": "q024", "question": "What features are used in supervised WSD?", "difficulty": "medium", "is_rewording": false, "canonical_id": "q024"}
+{"id": "q025", "question": "How does a classifier predict word sense in supervised WSD?", "difficulty": "medium", "is_rewording": false, "canonical_id": "q025"}
+{"id": "q026", "question": "What is anaphoric reference?", "difficulty": "easy", "is_rewording": false, "canonical_id": "q026"}
+{"id": "q027", "question": "Define anaphoric reference.", "difficulty": "easy", "is_rewording": true, "canonical_id": "q026"}
+{"id": "q028", "question": "Give an example of anaphoric reference.", "difficulty": "easy", "is_rewording": false, "canonical_id": "q028"}
+{"id": "q029", "question": "Provide an example showing anaphoric reference.", "difficulty": "easy", "is_rewording": true, "canonical_id": "q028"}
+{"id": "q030", "question": "What is cataphoric reference?", "difficulty": "easy", "is_rewording": false, "canonical_id": "q030"}
+{"id": "q031", "question": "Define cataphoric reference.", "difficulty": "easy", "is_rewording": true, "canonical_id": "q030"}
+{"id": "q032", "question": "Give an example of cataphoric reference.", "difficulty": "easy", "is_rewording": false, "canonical_id": "q032"}
+{"id": "q033", "question": "Provide an example showing cataphoric reference.", "difficulty": "easy", "is_rewording": true, "canonical_id": "q032"}
+{"id": "q034", "question": "What is exophoric reference?", "difficulty": "easy", "is_rewording": false, "canonical_id": "q034"}
+{"id": "q035", "question": "Define exophoric reference.", "difficulty": "easy", "is_rewording": true, "canonical_id": "q034"}
+{"id": "q036", "question": "Give an example of exophoric reference.", "difficulty": "easy", "is_rewording": false, "canonical_id": "q036"}
+{"id": "q037", "question": "Provide an example showing exophoric reference.", "difficulty": "easy", "is_rewording": true, "canonical_id": "q036"}
+{"id": "q038", "question": "Why is anaphoric reference resolution difficult when multiple candidates exist?", "difficulty": "hard", "is_rewording": false, "canonical_id": "q038"}
+{"id": "q039", "question": "Why must a cataphoric resolver look ahead in the text?", "difficulty": "hard", "is_rewording": false, "canonical_id": "q039"}
+{"id": "q040", "question": "Why does exophoric reference require situational context?", "difficulty": "hard", "is_rewording": false, "canonical_id": "q040"}
+{"id": "q041", "question": "Compare anaphoric, cataphoric, and exophoric references.", "difficulty": "hard", "is_rewording": false, "canonical_id": "q041"}
+{"id": "q042", "question": "What is discourse analysis?", "difficulty": "easy", "is_rewording": false, "canonical_id": "q042"}
+{"id": "q043", "question": "Define discourse analysis.", "difficulty": "easy", "is_rewording": true, "canonical_id": "q042"}
+{"id": "q044", "question": "What is pragmatic analysis?", "difficulty": "easy", "is_rewording": false, "canonical_id": "q044"}
+{"id": "q045", "question": "Define pragmatic analysis.", "difficulty": "easy", "is_rewording": true, "canonical_id": "q044"}
+{"id": "q046", "question": "How do pragmatic and discourse analysis help NLP systems?", "difficulty": "medium", "is_rewording": false, "canonical_id": "q046"}
+{"id": "q047", "question": "Why are pragmatic and discourse analysis important in NLP?", "difficulty": "medium", "is_rewording": true, "canonical_id": "q046"}
+{"id": "q048", "question": "Compare pragmatic analysis and discourse analysis.", "difficulty": "hard", "is_rewording": false, "canonical_id": "q048"}
+{"id": "q049", "question": "What is Hobbs' Algorithm?", "difficulty": "easy", "is_rewording": false, "canonical_id": "q049"}
+{"id": "q050", "question": "Define Hobbs' algorithm.", "difficulty": "easy", "is_rewording": true, "canonical_id": "q049"}
+{"id": "q051", "question": "How does Hobbs' Algorithm traverse a parse tree?", "difficulty": "medium", "is_rewording": false, "canonical_id": "q051"}
+{"id": "q052", "question": "Explain how Hobbs' algorithm searches a syntax tree.", "difficulty": "medium", "is_rewording": true, "canonical_id": "q051"}
+{"id": "q053", "question": "In what order does Hobbs' Algorithm search branches?", "difficulty": "easy", "is_rewording": false, "canonical_id": "q053"}
+{"id": "q054", "question": "What kind of input structure does Hobbs' Algorithm require?", "difficulty": "easy", "is_rewording": false, "canonical_id": "q054"}
+{"id": "q055", "question": "What are the main steps of Hobbs' Algorithm?", "difficulty": "medium", "is_rewording": false, "canonical_id": "q055"}
+{"id": "q056", "question": "List the steps followed by Hobbs' algorithm.", "difficulty": "medium", "is_rewording": true, "canonical_id": "q055"}
+{"id": "q057", "question": "What is Centering Theory?", "difficulty": "easy", "is_rewording": false, "canonical_id": "q057"}
+{"id": "q058", "question": "Define Centering Theory.", "difficulty": "easy", "is_rewording": true, "canonical_id": "q057"}
+{"id": "q059", "question": "What is the goal of Centering Theory in discourse?", "difficulty": "medium", "is_rewording": false, "canonical_id": "q059"}
+{"id": "q060", "question": "Compare and contrast Hobbs' Algorithm and Centering Theory.", "difficulty": "hard", "is_rewording": false, "canonical_id": "q060"}
+{"id": "q061", "question": "Why is Hobbs' Algorithm considered syntax-based?", "difficulty": "hard", "is_rewording": false, "canonical_id": "q061"}
+{"id": "q062", "question": "Why is Centering Theory focused on local coherence?", "difficulty": "hard", "is_rewording": false, "canonical_id": "q062"}
+{"id": "q063", "question": "What is text summarization?", "difficulty": "easy", "is_rewording": false, "canonical_id": "q063"}
+{"id": "q064", "question": "Define text summarization.", "difficulty": "easy", "is_rewording": true, "canonical_id": "q063"}
+{"id": "q065", "question": "What is extractive summarization?", "difficulty": "easy", "is_rewording": false, "canonical_id": "q065"}
+{"id": "q066", "question": "Define extractive text summarization.", "difficulty": "easy", "is_rewording": true, "canonical_id": "q065"}
+{"id": "q067", "question": "What is abstractive summarization?", "difficulty": "easy", "is_rewording": false, "canonical_id": "q067"}
+{"id": "q068", "question": "Define abstractive text summarization.", "difficulty": "easy", "is_rewording": true, "canonical_id": "q067"}
+{"id": "q069", "question": "Compare extractive and abstractive summarization.", "difficulty": "hard", "is_rewording": false, "canonical_id": "q069"}
+{"id": "q070", "question": "Give two applications of text summarization.", "difficulty": "easy", "is_rewording": false, "canonical_id": "q070"}
+{"id": "q071", "question": "What is Machine Translation?", "difficulty": "easy", "is_rewording": false, "canonical_id": "q071"}
+{"id": "q072", "question": "Define Machine Translation.", "difficulty": "easy", "is_rewording": true, "canonical_id": "q071"}
+{"id": "q073", "question": "Give an example of Machine Translation.", "difficulty": "easy", "is_rewording": false, "canonical_id": "q073"}
+{"id": "q074", "question": "What are common challenges in Machine Translation?", "difficulty": "medium", "is_rewording": false, "canonical_id": "q074"}
+{"id": "q075", "question": "How does WSD improve Machine Translation?", "difficulty": "hard", "is_rewording": false, "canonical_id": "q075"}
+{"id": "q076", "question": "What is Information Retrieval?", "difficulty": "easy", "is_rewording": false, "canonical_id": "q076"}
+{"id": "q077", "question": "Define Information Retrieval.", "difficulty": "easy", "is_rewording": true, "canonical_id": "q076"}
+{"id": "q078", "question": "What is Information Extraction?", "difficulty": "easy", "is_rewording": false, "canonical_id": "q078"}
+{"id": "q079", "question": "Define Information Extraction.", "difficulty": "easy", "is_rewording": true, "canonical_id": "q078"}
+{"id": "q080", "question": "Compare Information Retrieval and Information Extraction in detail.", "difficulty": "hard", "is_rewording": false, "canonical_id": "q080"}
+{"id": "q081", "question": "Give an example of an organization entity in Information Extraction.", "difficulty": "easy", "is_rewording": false, "canonical_id": "q081"}
+{"id": "q082", "question": "What is Named Entity Recognition in Information Extraction?", "difficulty": "medium", "is_rewording": false, "canonical_id": "q082"}
+{"id": "q083", "question": "Define Named Entity Recognition.", "difficulty": "medium", "is_rewording": true, "canonical_id": "q082"}
+{"id": "q084", "question": "How does Information Retrieval differ from Information Extraction in output format?", "difficulty": "hard", "is_rewording": false, "canonical_id": "q084"}
+{"id": "q085", "question": "Why do search engines rely on Information Retrieval?", "difficulty": "hard", "is_rewording": false, "canonical_id": "q085"}
+{"id": "q086", "question": "What role does WordNet play in Lesk's Algorithm?", "difficulty": "medium", "is_rewording": false, "canonical_id": "q086"}
+{"id": "q087", "question": "How is WordNet used in Lesk's algorithm?", "difficulty": "medium", "is_rewording": true, "canonical_id": "q086"}
+{"id": "q088", "question": "Does Lesk's Algorithm require a manually labeled corpus?", "difficulty": "easy", "is_rewording": false, "canonical_id": "q088"}
+{"id": "q089", "question": "Does Lesk's algorithm need labeled training data?", "difficulty": "easy", "is_rewording": true, "canonical_id": "q088"}
+{"id": "q090", "question": "What is overlap score in Lesk's Algorithm?", "difficulty": "easy", "is_rewording": false, "canonical_id": "q090"}
+{"id": "q091", "question": "Define overlap score in Lesk's algorithm.", "difficulty": "easy", "is_rewording": true, "canonical_id": "q090"}
+{"id": "q092", "question": "How can WSD improve information retrieval results?", "difficulty": "hard", "is_rewording": false, "canonical_id": "q092"}
+{"id": "q093", "question": "How do chatbots and virtual assistants benefit from WSD?", "difficulty": "medium", "is_rewording": false, "canonical_id": "q093"}
+{"id": "q094", "question": "What is reference resolution in NLP?", "difficulty": "easy", "is_rewording": false, "canonical_id": "q094"}
+{"id": "q095", "question": "Define reference resolution.", "difficulty": "easy", "is_rewording": true, "canonical_id": "q094"}
+{"id": "q096", "question": "Why is reference resolution important for discourse coherence?", "difficulty": "hard", "is_rewording": false, "canonical_id": "q096"}
+{"id": "q097", "question": "What is an antecedent in reference resolution?", "difficulty": "easy", "is_rewording": false, "canonical_id": "q097"}
+{"id": "q098", "question": "Define antecedent.", "difficulty": "easy", "is_rewording": true, "canonical_id": "q097"}
+{"id": "q099", "question": "In the sentence John bought a book and he read it, what does he refer to?", "difficulty": "easy", "is_rewording": false, "canonical_id": "q099"}
+{"id": "q100", "question": "In When she arrived Priya started the meeting, what type of reference is she?", "difficulty": "medium", "is_rewording": false, "canonical_id": "q100"}
+{"id": "q101", "question": "What makes Please give me that an exophoric reference?", "difficulty": "medium", "is_rewording": false, "canonical_id": "q101"}
+{"id": "q102", "question": "What is local coherence in Centering Theory?", "difficulty": "medium", "is_rewording": false, "canonical_id": "q102"}
+{"id": "q103", "question": "What is a forward-looking center in Centering Theory?", "difficulty": "medium", "is_rewording": false, "canonical_id": "q103"}
+{"id": "q104", "question": "What is a backward-looking center in Centering Theory?", "difficulty": "medium", "is_rewording": false, "canonical_id": "q104"}
+{"id": "q105", "question": "How does Hobbs' Algorithm handle pronouns like He?", "difficulty": "medium", "is_rewording": false, "canonical_id": "q105"}
+{"id": "q106", "question": "What are the pros and cons of rule-based Hobbs' Algorithm?", "difficulty": "hard", "is_rewording": false, "canonical_id": "q106"}
+{"id": "q107", "question": "What are the pros and cons of supervised WSD?", "difficulty": "hard", "is_rewording": false, "canonical_id": "q107"}
+{"id": "q108", "question": "What are the pros and cons of extractive summarization?", "difficulty": "hard", "is_rewording": false, "canonical_id": "q108"}
+{"id": "q109", "question": "What are the pros and cons of abstractive summarization?", "difficulty": "hard", "is_rewording": false, "canonical_id": "q109"}
+{"id": "q110", "question": "Explain step by step how Lesk's Algorithm disambiguates bank.", "difficulty": "hard", "is_rewording": false, "canonical_id": "q110"}
+{"id": "q111", "question": "Explain step by step how Hobbs' Algorithm resolves a pronoun.", "difficulty": "hard", "is_rewording": false, "canonical_id": "q111"}
+{"id": "q112", "question": "Why is abstractive summarization harder than extractive summarization?", "difficulty": "hard", "is_rewording": false, "canonical_id": "q112"}
+{"id": "q113", "question": "What is the difference between a document collection and structured facts in IR vs IE?", "difficulty": "hard", "is_rewording": false, "canonical_id": "q113"}
+{"id": "q114", "question": "How does discourse analysis maintain context across sentences?", "difficulty": "medium", "is_rewording": false, "canonical_id": "q114"}
+{"id": "q115", "question": "Why can't sentence-level analysis alone solve pronoun resolution?", "difficulty": "hard", "is_rewording": false, "canonical_id": "q115"}
+{"id": "q116", "question": "What is lexical ambiguity?", "difficulty": "easy", "is_rewording": false, "canonical_id": "q116"}
+{"id": "q117", "question": "Explain lexical ambiguity.", "difficulty": "easy", "is_rewording": true, "canonical_id": "q116"}
+{"id": "q118", "question": "What is a word sense?", "difficulty": "easy", "is_rewording": false, "canonical_id": "q118"}
+{"id": "q119", "question": "Explain a word sense.", "difficulty": "easy", "is_rewording": true, "canonical_id": "q118"}
+{"id": "q120", "question": "What is a dictionary gloss?", "difficulty": "easy", "is_rewording": false, "canonical_id": "q120"}
+{"id": "q121", "question": "Explain a dictionary gloss.", "difficulty": "easy", "is_rewording": true, "canonical_id": "q120"}
+{"id": "q122", "question": "What is context window in WSD?", "difficulty": "medium", "is_rewording": false, "canonical_id": "q122"}
+{"id": "q123", "question": "Explain context window in WSD.", "difficulty": "medium", "is_rewording": true, "canonical_id": "q122"}
+{"id": "q124", "question": "How does surrounding context help disambiguate words?", "difficulty": "medium", "is_rewording": false, "canonical_id": "q124"}
+{"id": "q125", "question": "What is a parse tree in Hobbs' Algorithm?", "difficulty": "easy", "is_rewording": false, "canonical_id": "q125"}
+{"id": "q126", "question": "Explain a parse tree in Hobbs' Algorithm.", "difficulty": "easy", "is_rewording": true, "canonical_id": "q125"}
+{"id": "q127", "question": "What is a noun phrase candidate in Hobbs' Algorithm?", "difficulty": "medium", "is_rewording": false, "canonical_id": "q127"}
+{"id": "q128", "question": "Explain a noun phrase candidate in Hobbs' Algorithm.", "difficulty": "medium", "is_rewording": true, "canonical_id": "q127"}
+{"id": "q129", "question": "What does breadth-first search mean in Hobbs' Algorithm?", "difficulty": "medium", "is_rewording": false, "canonical_id": "q129"}
+{"id": "q130", "question": "Why does Hobbs' Algorithm check number and gender agreement?", "difficulty": "hard", "is_rewording": false, "canonical_id": "q130"}
+{"id": "q131", "question": "What is a transition state in Centering Theory?", "difficulty": "medium", "is_rewording": false, "canonical_id": "q131"}
+{"id": "q132", "question": "Explain a transition state in Centering Theory.", "difficulty": "medium", "is_rewording": true, "canonical_id": "q131"}
+{"id": "q133", "question": "What is a continue transition in Centering Theory?", "difficulty": "medium", "is_rewording": false, "canonical_id": "q133"}
+{"id": "q134", "question": "Explain a continue transition in Centering Theory.", "difficulty": "medium", "is_rewording": true, "canonical_id": "q133"}
+{"id": "q135", "question": "What is a retain transition in Centering Theory?", "difficulty": "medium", "is_rewording": false, "canonical_id": "q135"}
+{"id": "q136", "question": "Explain a retain transition in Centering Theory.", "difficulty": "medium", "is_rewording": true, "canonical_id": "q135"}
+{"id": "q137", "question": "What is a shift transition in Centering Theory?", "difficulty": "medium", "is_rewording": false, "canonical_id": "q137"}
+{"id": "q138", "question": "Explain a shift transition in Centering Theory.", "difficulty": "medium", "is_rewording": true, "canonical_id": "q137"}
+{"id": "q139", "question": "Why is entity salience important in Centering Theory?", "difficulty": "hard", "is_rewording": false, "canonical_id": "q139"}
+{"id": "q140", "question": "What is coreference resolution?", "difficulty": "easy", "is_rewording": false, "canonical_id": "q140"}
+{"id": "q141", "question": "Explain coreference resolution.", "difficulty": "easy", "is_rewording": true, "canonical_id": "q140"}
+{"id": "q142", "question": "How does coreference resolution relate to anaphora?", "difficulty": "hard", "is_rewording": false, "canonical_id": "q142"}
+{"id": "q143", "question": "What is pronominal anaphora?", "difficulty": "easy", "is_rewording": false, "canonical_id": "q143"}
+{"id": "q144", "question": "Explain pronominal anaphora.", "difficulty": "easy", "is_rewording": true, "canonical_id": "q143"}
+{"id": "q145", "question": "What is zero anaphora?", "difficulty": "medium", "is_rewording": false, "canonical_id": "q145"}
+{"id": "q146", "question": "Explain zero anaphora.", "difficulty": "medium", "is_rewording": true, "canonical_id": "q145"}
+{"id": "q147", "question": "What is pragmatic context?", "difficulty": "easy", "is_rewording": false, "canonical_id": "q147"}
+{"id": "q148", "question": "Explain pragmatic context.", "difficulty": "easy", "is_rewording": true, "canonical_id": "q147"}
+{"id": "q149", "question": "Give an example of pragmatic inference.", "difficulty": "medium", "is_rewording": false, "canonical_id": "q149"}
+{"id": "q150", "question": "Why is sarcasm a pragmatic challenge?", "difficulty": "hard", "is_rewording": false, "canonical_id": "q150"}
+{"id": "q151", "question": "What is coherence vs cohesion in discourse?", "difficulty": "hard", "is_rewording": false, "canonical_id": "q151"}
+{"id": "q152", "question": "Explain coherence vs cohesion in discourse.", "difficulty": "hard", "is_rewording": true, "canonical_id": "q151"}
+{"id": "q153", "question": "How are discourse markers used in text?", "difficulty": "medium", "is_rewording": false, "canonical_id": "q153"}
+{"id": "q154", "question": "What is single-document summarization?", "difficulty": "easy", "is_rewording": false, "canonical_id": "q154"}
+{"id": "q155", "question": "Explain single-document summarization.", "difficulty": "easy", "is_rewording": true, "canonical_id": "q154"}
+{"id": "q156", "question": "What is multi-document summarization?", "difficulty": "easy", "is_rewording": false, "canonical_id": "q156"}
+{"id": "q157", "question": "Explain multi-document summarization.", "difficulty": "easy", "is_rewording": true, "canonical_id": "q156"}
+{"id": "q158", "question": "What is query-focused summarization?", "difficulty": "medium", "is_rewording": false, "canonical_id": "q158"}
+{"id": "q159", "question": "Explain query-focused summarization.", "difficulty": "medium", "is_rewording": true, "canonical_id": "q158"}
+{"id": "q160", "question": "What is ROUGE in summarization evaluation?", "difficulty": "medium", "is_rewording": false, "canonical_id": "q160"}
+{"id": "q161", "question": "Explain ROUGE in summarization evaluation.", "difficulty": "medium", "is_rewording": true, "canonical_id": "q160"}
+{"id": "q162", "question": "What is BLEU in Machine Translation?", "difficulty": "medium", "is_rewording": false, "canonical_id": "q162"}
+{"id": "q163", "question": "Explain BLEU in Machine Translation.", "difficulty": "medium", "is_rewording": true, "canonical_id": "q162"}
+{"id": "q164", "question": "What is statistical Machine Translation?", "difficulty": "medium", "is_rewording": false, "canonical_id": "q164"}
+{"id": "q165", "question": "Explain statistical Machine Translation.", "difficulty": "medium", "is_rewording": true, "canonical_id": "q164"}
+{"id": "q166", "question": "What is neural Machine Translation?", "difficulty": "medium", "is_rewording": false, "canonical_id": "q166"}
+{"id": "q167", "question": "Explain neural Machine Translation.", "difficulty": "medium", "is_rewording": true, "canonical_id": "q166"}
+{"id": "q168", "question": "Compare statistical and neural Machine Translation.", "difficulty": "hard", "is_rewording": false, "canonical_id": "q168"}
+{"id": "q169", "question": "What is a named entity?", "difficulty": "easy", "is_rewording": false, "canonical_id": "q169"}
+{"id": "q170", "question": "Explain a named entity.", "difficulty": "easy", "is_rewording": true, "canonical_id": "q169"}
+{"id": "q171", "question": "List three common Named Entity Recognition categories.", "difficulty": "easy", "is_rewording": false, "canonical_id": "q171"}
+{"id": "q172", "question": "What is relation extraction?", "difficulty": "medium", "is_rewording": false, "canonical_id": "q172"}
+{"id": "q173", "question": "Explain relation extraction.", "difficulty": "medium", "is_rewording": true, "canonical_id": "q172"}
+{"id": "q174", "question": "What is event extraction in IE?", "difficulty": "medium", "is_rewording": false, "canonical_id": "q174"}
+{"id": "q175", "question": "Explain event extraction in IE.", "difficulty": "medium", "is_rewording": true, "canonical_id": "q174"}
+{"id": "q176", "question": "How does tokenization affect Information Extraction?", "difficulty": "hard", "is_rewording": false, "canonical_id": "q176"}
+{"id": "q177", "question": "What is precision and recall in Information Retrieval?", "difficulty": "medium", "is_rewording": false, "canonical_id": "q177"}
+{"id": "q178", "question": "What is TF-IDF in Information Retrieval?", "difficulty": "medium", "is_rewording": false, "canonical_id": "q178"}
+{"id": "q179", "question": "Compare keyword search in IR with template filling in IE.", "difficulty": "hard", "is_rewording": false, "canonical_id": "q179"}
+{"id": "q180", "question": "Why is Infosys tagged as an Organization in IE?", "difficulty": "medium", "is_rewording": false, "canonical_id": "q180"}
+{"id": "q181", "question": "What is polysemy?", "difficulty": "easy", "is_rewording": false, "canonical_id": "q181"}
+{"id": "q182", "question": "What is homonymy?", "difficulty": "easy", "is_rewording": false, "canonical_id": "q182"}
+{"id": "q183", "question": "Compare polysemy and homonymy.", "difficulty": "hard", "is_rewording": false, "canonical_id": "q183"}
+{"id": "q184", "question": "Why does WSD matter for question answering systems?", "difficulty": "hard", "is_rewording": false, "canonical_id": "q184"}
+{"id": "q185", "question": "What is unsupervised WSD?", "difficulty": "medium", "is_rewording": false, "canonical_id": "q185"}
+{"id": "q186", "question": "What is knowledge-based WSD?", "difficulty": "easy", "is_rewording": false, "canonical_id": "q186"}
+{"id": "q187", "question": "Compare knowledge-based WSD and supervised WSD.", "difficulty": "hard", "is_rewording": false, "canonical_id": "q187"}
+{"id": "q188", "question": "What is a sense inventory?", "difficulty": "easy", "is_rewording": false, "canonical_id": "q188"}
+{"id": "q189", "question": "Why is Senseval or SemEval used in WSD?", "difficulty": "medium", "is_rewording": false, "canonical_id": "q189"}
+{"id": "q190", "question": "What is the most frequent sense baseline in WSD?", "difficulty": "medium", "is_rewording": false, "canonical_id": "q190"}
+{"id": "q191", "question": "Why is the most frequent sense baseline hard to beat?", "difficulty": "hard", "is_rewording": false, "canonical_id": "q191"}
+{"id": "q192", "question": "What is a collocation feature in supervised WSD?", "difficulty": "medium", "is_rewording": false, "canonical_id": "q192"}
+{"id": "q193", "question": "What is a bag-of-words feature in WSD?", "difficulty": "medium", "is_rewording": false, "canonical_id": "q193"}
+{"id": "q194", "question": "Why does dictionary quality affect Lesk's Algorithm?", "difficulty": "hard", "is_rewording": false, "canonical_id": "q194"}
+{"id": "q195", "question": "What is simplified Lesk's Algorithm?", "difficulty": "medium", "is_rewording": false, "canonical_id": "q195"}
+{"id": "q196", "question": "What is extended Lesk's Algorithm?", "difficulty": "medium", "is_rewording": false, "canonical_id": "q196"}
+{"id": "q197", "question": "Compare original Lesk and extended Lesk.", "difficulty": "hard", "is_rewording": false, "canonical_id": "q197"}
+{"id": "q198", "question": "How does sentence length affect Lesk's overlap?", "difficulty": "hard", "is_rewording": false, "canonical_id": "q198"}
+{"id": "q199", "question": "Why is Lesk's Algorithm computationally expensive for many senses?", "difficulty": "hard", "is_rewording": false, "canonical_id": "q199"}
+{"id": "q200", "question": "Summarize the main topics covered in the NLP assignments.", "difficulty": "medium", "is_rewording": false, "canonical_id": "q200"}

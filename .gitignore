@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+data/
+eval/results/*
+!eval/results/*.png
+*.db
+*.sqlite
+*.faiss
+.pytest_cache/
+.playwright-mcp/
+graphify-out/
+*.log

@@ -1,0 +1,292 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sieve — About Us</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'emerald-live': '#10B981',
+        'amber-escalated': '#D97706',
+        'light-primary': '#141414',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#E5E3DC',
+        'light-on-primary-container': '#181817',
+        'light-secondary': '#5E5E5A',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#ECEAE4',
+        'light-on-secondary-container': '#181817',
+        'light-error': '#9F403D',
+        'light-on-error': '#FFF7F6',
+        'light-surface': '#F4F3EF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#ECEAE4',
+        'light-surface-container': '#E5E3DC',
+        'light-surface-container-high': '#DDDAD2',
+        'light-on-surface': '#181817',
+        'light-on-surface-variant': '#5E5E5A',
+        'light-outline': '#787770',
+        'light-outline-variant': '#D8D6CF',
+        'light-inverse-surface': '#141414',
+        'light-inverse-on-surface': '#F7F6F2',
+        'light-inverse-on-surface-muted': '#A8A7A1',
+        'light-emerald': '#006C49',
+        'light-on-emerald': '#FFFFFF',
+        'light-emerald-container': '#D1FAE5',
+        'light-on-emerald-container': '#065F46',
+        'light-amber': '#904D00',
+        'light-on-amber': '#FFFFFF',
+        'light-amber-container': '#FEF3C7',
+        'light-on-amber-container': '#92400E',
+        'dark-primary': '#F4F3EF',
+        'dark-on-primary': '#141414',
+        'dark-primary-container': '#262624',
+        'dark-on-primary-container': '#F4F3EF',
+        'dark-secondary': '#A8A7A1',
+        'dark-on-secondary': '#141414',
+        'dark-secondary-container': '#1F1F1D',
+        'dark-on-secondary-container': '#E5E3DC',
+        'dark-error': '#EE7D77',
+        'dark-on-error': '#490106',
+        'dark-surface': '#0F0F0E',
+        'dark-surface-container-lowest': '#141414',
+        'dark-surface-container-low': '#1A1A18',
+        'dark-surface-container': '#222220',
+        'dark-surface-container-high': '#2B2B28',
+        'dark-on-surface': '#F4F3EF',
+        'dark-on-surface-variant': '#A8A7A1',
+        'dark-outline': '#787770',
+        'dark-outline-variant': '#333330',
+        'dark-inverse-surface': '#F4F3EF',
+        'dark-inverse-on-surface': '#141414',
+        'dark-inverse-on-surface-muted': '#5E5E5A',
+        'dark-emerald': '#4EDEA3',
+        'dark-on-emerald': '#003824',
+        'dark-emerald-container': '#005236',
+        'dark-on-emerald-container': '#6FFBBE',
+        'dark-amber': '#FFB77D',
+        'dark-on-amber': '#4D2600',
+        'dark-amber-container': '#6E3900',
+        'dark-on-amber-container': '#FFDCC3',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '20px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '28px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Red Hat Display"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-md': ['17px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-lg': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700&amp;family=Red+Hat+Display:ital,wght@0,500;0,600;0,700;1,700&amp;family=Spline+Sans+Mono:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Shared App Header -->
+    <header class="w-full max-w-[1536px] mx-auto px-page-margin pt-gutter-lg pb-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+      <a href="../about-us/AboutUs.html" aria-label="Sieve" class="inline-flex items-center shrink-0">
+        <svg width="128" height="44" viewBox="0 0 128 44" fill="none" aria-hidden="true">
+          <defs>
+            <clipPath id="sieve-box-clip-about">
+              <rect x="1" y="1" width="126" height="42" rx="14"></rect>
+            </clipPath>
+            <linearGradient id="sieve-bg-about" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#04120b"></stop>
+              <stop offset="52%" stop-color="#1d1728"></stop>
+              <stop offset="100%" stop-color="#2b2450"></stop>
+            </linearGradient>
+            <linearGradient id="sieve-sheen-about" x1="-100%" y1="0%" x2="200%" y2="0%">
+              <stop offset="0%" stop-color="#F7F6F2"></stop>
+              <stop offset="40%" stop-color="#F7F6F2"></stop>
+              <stop offset="50%" stop-color="#c9ffab"></stop>
+              <stop offset="60%" stop-color="#F7F6F2"></stop>
+              <stop offset="100%" stop-color="#F7F6F2"></stop>
+              <animate attributeName="x1" values="-100%;100%" dur="3.2s" repeatCount="indefinite"></animate>
+              <animate attributeName="x2" values="0%;200%" dur="3.2s" repeatCount="indefinite"></animate>
+            </linearGradient>
+          </defs>
+          <g clip-path="url(#sieve-box-clip-about)">
+            <rect x="1" y="1" width="126" height="42" rx="14" fill="url(#sieve-bg-about)"></rect>
+            <ellipse cx="26" cy="36" rx="40" ry="16" fill="#356916" opacity="0.35"></ellipse>
+            <ellipse cx="102" cy="8" rx="40" ry="16" fill="#3d3571" opacity="0.45"></ellipse>
+            <text x="64" y="30" text-anchor="middle" fill="url(#sieve-sheen-about)" font-family="&#39;Red Hat Display&#39;, sans-serif" font-size="26" font-weight="700" font-style="italic" letter-spacing="-0.8">Sieve</text>
+          </g>
+          <rect x="1" y="1" width="126" height="42" rx="14" stroke="#3c324f" stroke-width="1.25"></rect>
+        </svg>
+      </a>
+
+      <nav aria-label="Primary" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-full p-1 flex items-center gap-1 shadow-sm">
+        <a href="../chat/Chat.html" class="px-gutter-lg py-1.5 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+          <span data-design-text-token="label-lg">Chat</span>
+        </a>
+        <a href="../dashboard/Dashboard.html" class="px-gutter-lg py-1.5 rounded-full text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+          <span data-design-text-token="label-lg">Dashboard</span>
+        </a>
+        <a href="../about-us/AboutUs.html" aria-current="page" class="px-gutter-lg py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change">
+          <span data-design-text-token="label-lg">About Us</span>
+        </a>
+      </nav>
+
+      <div class="flex items-center gap-gutter-sm">
+        <span data-component-id="badge-status-live" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-mono text-mono-sm tabular-nums">
+          <span class="w-2 h-2 rounded-full bg-emerald-live" aria-hidden="true"></span>
+          <span data-design-text-token="mono-sm">12 logged</span>
+        </span>
+
+        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2 rounded-full bg-light-primary text-light-on-primary hover:opacity-90 transition-opacity duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat_bubble_outline</span>
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Ask Question</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Widescreen About Us -->
+    <main class="flex-1 w-full max-w-[1536px] mx-auto px-page-margin pb-section flex flex-col gap-gutter-xl">
+      <!-- Page Title -->
+      <section class="flex flex-col gap-1 pt-gutter-sm">
+        <h1 class="font-display text-display-lg text-light-on-surface text-balance" data-design-text-token="display-lg">About Us</h1>
+        <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+          How Sieve cuts LLM cost and latency without sacrificing answer quality.
+        </p>
+      </section>
+
+      <!-- Top Hero 7/5 Split -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+        <!-- Why Sieve (7 cols) -->
+        <article data-component-id="card-inverse" data-component-type="card" data-component-variant="filled" class="lg:col-span-7 bg-light-inverse-surface text-light-inverse-on-surface rounded-lg p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-md">
+            <div>
+              <span class="inline-flex items-center px-3 py-1 rounded-full bg-dark-surface-container border border-dark-outline-variant font-label text-label-sm text-light-inverse-on-surface-muted" data-design-text-token="label-sm">Why Sieve</span>
+            </div>
+            <h2 class="font-headline text-headline-lg text-light-inverse-on-surface text-balance" data-design-text-token="headline-lg">
+              Stop sending every question to your most expensive LLM.
+            </h2>
+            <p class="font-body text-body-md text-light-inverse-on-surface-muted max-w-prose text-pretty" data-design-text-token="body-md">
+              Standard RAG pipelines treat every query identically—even reworded repeats and simple factual lookups hit a large frontier model. Sieve combines a FAISS-backed semantic cache, rule-based cost-aware routing with automatic escalation, and full SQLite observability so every millisecond and dollar is measurable.
+            </p>
+          </div>
+
+          <footer class="pt-gutter-md border-t border-dark-outline-variant grid grid-cols-3 gap-gutter-md">
+            <div class="flex flex-col gap-0.5">
+              <span class="font-mono text-mono-md text-light-inverse-on-surface" data-design-text-token="mono-md">≥ 0.90</span>
+              <span class="font-body text-body-sm text-light-inverse-on-surface-muted" data-design-text-token="body-sm">Cosine similarity</span>
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <span class="font-mono text-mono-md text-light-inverse-on-surface" data-design-text-token="mono-md">7 Days</span>
+              <span class="font-body text-body-sm text-light-inverse-on-surface-muted" data-design-text-token="body-sm">Cache entry TTL</span>
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <span class="font-mono text-mono-md text-emerald-live" data-design-text-token="mono-md">100%</span>
+              <span class="font-body text-body-sm text-light-inverse-on-surface-muted" data-design-text-token="body-sm">SQLite telemetry</span>
+            </div>
+          </footer>
+        </article>
+
+        <!-- Core Stack (5 cols) -->
+        <article data-component-id="card-stone-low" data-component-type="card" data-component-variant="filled" class="lg:col-span-5 bg-light-surface-container-low text-light-on-surface rounded-lg p-gutter-xl flex flex-col justify-between gap-gutter-md">
+          <header>
+            <span class="inline-flex items-center px-3 py-1 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-sm text-light-on-surface" data-design-text-token="label-sm">Core Stack</span>
+          </header>
+
+          <dl class="divide-y divide-light-outline-variant flex-1 flex flex-col justify-center">
+            <div class="py-3.5 flex items-center justify-between gap-gutter-md">
+              <dt class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">API &amp; UI</dt>
+              <dd class="font-mono text-mono-md text-light-on-surface" data-design-text-token="mono-md">FastAPI + Tailwind</dd>
+            </div>
+            <div class="py-3.5 flex items-center justify-between gap-gutter-md">
+              <dt class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Embeddings</dt>
+              <dd class="font-mono text-mono-md text-light-on-surface" data-design-text-token="mono-md">all-MiniLM-L6-v2</dd>
+            </div>
+            <div class="py-3.5 flex items-center justify-between gap-gutter-md">
+              <dt class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Vector Search</dt>
+              <dd class="font-mono text-mono-md text-light-on-surface" data-design-text-token="mono-md">FAISS IndexFlatIP</dd>
+            </div>
+            <div class="py-3.5 flex items-center justify-between gap-gutter-md">
+              <dt class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Storage &amp; Logs</dt>
+              <dd class="font-mono text-mono-md text-light-on-surface" data-design-text-token="mono-md">SQLite</dd>
+            </div>
+          </dl>
+        </article>
+      </section>
+
+      <!-- Bottom 3-Pillar Grid -->
+      <section class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+        <article class="bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant rounded-lg p-gutter-xl flex flex-col gap-gutter-sm h-full">
+          <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">1. Semantic Cache</h3>
+          <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+            Matches reworded questions via normalized cosine similarity (≥0.90) while enforcing <code class="font-mono text-mono-sm bg-light-surface-container-low px-1.5 py-0.5 rounded-sm">collection_id</code>, <code class="font-mono text-mono-sm bg-light-surface-container-low px-1.5 py-0.5 rounded-sm">doc_version</code>, and 7-day TTL so stale answers are never served.
+          </p>
+        </article>
+
+        <article class="bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant rounded-lg p-gutter-xl flex flex-col gap-gutter-sm h-full">
+          <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">2. Cost-Aware Routing</h3>
+          <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+            Simple lookups go to the fast small model; multi-part, long, or analytical questions route to the large model—with automatic escalation if the small model is unsure.
+          </p>
+        </article>
+
+        <article class="bg-light-surface-container text-light-on-surface rounded-lg p-gutter-xl flex flex-col gap-gutter-sm h-full">
+          <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">3. Observable by Default</h3>
+          <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+            Every request logs input/output tokens, USD cost, latency, route, escalation flag, and experiment mode (<code class="font-mono text-mono-sm bg-light-surface-container-lowest px-1.5 py-0.5 rounded-sm">baseline</code>, <code class="font-mono text-mono-sm bg-light-surface-container-lowest px-1.5 py-0.5 rounded-sm">cache</code>, <code class="font-mono text-mono-sm bg-light-surface-container-lowest px-1.5 py-0.5 rounded-sm">cache_route</code>).
+          </p>
+        </article>
+      </section>
+    </main>
+  </div>
+
+
+</body></html>

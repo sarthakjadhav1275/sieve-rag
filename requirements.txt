@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+sentence-transformers
+faiss-cpu
+pypdf
+anthropic
+pyyaml
+streamlit
+pandas
+numpy
+python-dotenv
+pytest
