@@ -1,13 +1,11 @@
 from fastapi.testclient import TestClient
 
-from app.db import create_collection, get_stats, init_db, insert_request_log
+from app.db import create_collection, get_stats, insert_request_log
 from app.main import app
 
 
-def test_stats_empty_db(tmp_path):
-    db_path = tmp_path / "empty.db"
-    init_db(db_path=db_path)
-    stats = get_stats(db_path=db_path)
+def test_stats_empty_db():
+    stats = get_stats()
     assert stats["summary"]["total_requests"] == 0
     assert stats["summary"]["total_cost_usd"] == 0.0
     assert stats["summary"]["cache_hit_rate"] == 0.0
@@ -15,13 +13,10 @@ def test_stats_empty_db(tmp_path):
     assert stats["slowest_requests"] == []
 
 
-def test_stats_aggregations_percentiles_and_filters(tmp_path):
-    db_path = tmp_path / "stats.db"
-    init_db(db_path=db_path)
-    create_collection("c1", db_path=db_path)
-    create_collection("c2", db_path=db_path)
+def test_stats_aggregations_percentiles_and_filters():
+    create_collection("c1")
+    create_collection("c2")
 
-    # 2 baseline requests (large)
     insert_request_log(
         question="Q1",
         collection_id="c1",
@@ -35,7 +30,6 @@ def test_stats_aggregations_percentiles_and_filters(tmp_path):
         latency_ms=1200,
         escalated=False,
         mode="baseline",
-        db_path=db_path,
     )
     insert_request_log(
         question="Q2",
@@ -50,9 +44,7 @@ def test_stats_aggregations_percentiles_and_filters(tmp_path):
         latency_ms=1800,
         escalated=False,
         mode="baseline",
-        db_path=db_path,
     )
-    # 2 cache_route requests (1 small escalated=False, 1 cache hit)
     insert_request_log(
         question="Q3",
         collection_id="c1",
@@ -66,7 +58,6 @@ def test_stats_aggregations_percentiles_and_filters(tmp_path):
         latency_ms=400,
         escalated=True,
         mode="cache_route",
-        db_path=db_path,
     )
     insert_request_log(
         question="Q3 reworded",
@@ -81,10 +72,9 @@ def test_stats_aggregations_percentiles_and_filters(tmp_path):
         latency_ms=25,
         escalated=False,
         mode="cache_route",
-        db_path=db_path,
     )
 
-    all_stats = get_stats(db_path=db_path)
+    all_stats = get_stats()
     assert all_stats["summary"]["total_requests"] == 4
     assert all_stats["summary"]["total_cost_usd"] == 0.0065
     assert all_stats["summary"]["cache_hit_rate"] == 25.0
@@ -97,22 +87,17 @@ def test_stats_aggregations_percentiles_and_filters(tmp_path):
     assert len(all_stats["cost_over_time"]) == 4
     assert all_stats["cost_over_time"][-1]["cumulative_cost_usd"] == 0.0065
 
-    # Filter by mode
-    cr_stats = get_stats(mode="cache_route", db_path=db_path)
+    cr_stats = get_stats(mode="cache_route")
     assert cr_stats["summary"]["total_requests"] == 2
     assert cr_stats["summary"]["cache_hit_rate"] == 50.0
 
-    # Filter by collection_id
-    c1_stats = get_stats(collection_id="c1", db_path=db_path)
+    c1_stats = get_stats(collection_id="c1")
     assert c1_stats["summary"]["total_requests"] == 3
 
 
-def test_dashboard_and_stats_routes(tmp_path, monkeypatch):
-    db_path = tmp_path / "web.db"
-    monkeypatch.setattr("app.db.DEFAULT_DB_PATH", db_path)
-
+def test_dashboard_and_stats_routes(auth_headers):
     with TestClient(app) as client:
-        client.post("/collections", json={"id": "demo"})
+        client.post("/collections", json={"id": "demo"}, headers=auth_headers)
 
         cols = client.get("/collections")
         assert cols.status_code == 200

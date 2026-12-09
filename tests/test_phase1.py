@@ -3,7 +3,7 @@ from types import SimpleNamespace
 from fastapi.testclient import TestClient
 
 from app.config import config
-from app.db import get_collection, get_conn, init_db
+from app.db import create_collection, get_collection, get_conn
 from app.ingest import chunk_text, ingest_pdf
 from app.llm import compute_cost
 from app.main import app
@@ -73,12 +73,8 @@ def test_compute_cost():
 def test_ingest_and_ask_pipeline(tmp_path, monkeypatch):
     monkeypatch.setitem(config["cache"], "enabled", False)
     monkeypatch.setitem(config["routing"], "enabled", False)
-    db_path = tmp_path / "test.db"
-    init_db(db_path=db_path)
 
-    from app.db import create_collection
-
-    col = create_collection("c1", db_path=db_path)
+    col = create_collection("c1")
     assert col["doc_version"] == 1
 
     pdf_bytes = _make_pdf_bytes(
@@ -89,19 +85,16 @@ def test_ingest_and_ask_pipeline(tmp_path, monkeypatch):
         filename="ml.pdf",
         file_bytes=pdf_bytes,
         data_dir=tmp_path,
-        db_path=db_path,
     )
     assert ingest_res["chunks_added"] == 1
     assert ingest_res["doc_version"] == 2
-    assert get_collection("c1", db_path=db_path)["doc_version"] == 2
+    assert get_collection("c1")["doc_version"] == 2
 
     fake_client = _FakeAnthropicClient()
     for i in range(5):
         res = ask_question(
             question=f"What is supervised learning? ({i})",
             collection_id="c1",
-            data_dir=tmp_path,
-            db_path=db_path,
             llm_client=fake_client,
         )
         assert res["answer"] == "Supervised learning uses labeled data."
@@ -110,24 +103,21 @@ def test_ingest_and_ask_pipeline(tmp_path, monkeypatch):
         assert res["meta"]["route"] == "large"
         assert res["meta"]["model"] == config["models"]["large"]
 
-    with get_conn(db_path=db_path) as conn:
+    with get_conn(tenant_id="default") as conn:
         rows = conn.execute("SELECT * FROM request_logs").fetchall()
     assert len(rows) == 5
     assert all(r["input_tokens"] == 120 and r["output_tokens"] == 30 for r in rows)
 
 
-def test_api_routes_end_to_end(tmp_path, monkeypatch):
-    db_path = tmp_path / "api.db"
-    monkeypatch.setattr("app.db.DEFAULT_DB_PATH", db_path)
+def test_api_routes_end_to_end(tmp_path, monkeypatch, auth_headers):
     monkeypatch.setattr("app.ingest.DATA_DIR", tmp_path)
-
     fake_client = _FakeAnthropicClient("Gradient descent minimizes the loss function.")
     monkeypatch.setattr("app.llm._client", fake_client)
     monkeypatch.setitem(config["llm"], "provider", "anthropic")
     monkeypatch.setitem(config["routing"], "enabled", False)
 
     with TestClient(app) as client:
-        col_resp = client.post("/collections", json={"id": "ml_docs"})
+        col_resp = client.post("/collections", json={"id": "ml_docs"}, headers=auth_headers)
         assert col_resp.status_code == 201
         assert col_resp.json()["id"] == "ml_docs"
 
@@ -137,6 +127,7 @@ def test_api_routes_end_to_end(tmp_path, monkeypatch):
         up_resp = client.post(
             "/collections/ml_docs/documents",
             files={"file": ("opt.pdf", pdf_bytes, "application/pdf")},
+            headers=auth_headers,
         )
         assert up_resp.status_code == 200
         assert up_resp.json()["chunks_added"] == 1
@@ -145,6 +136,7 @@ def test_api_routes_end_to_end(tmp_path, monkeypatch):
         ask_resp = client.post(
             "/ask",
             json={"collection_id": "ml_docs", "question": "What does gradient descent do?"},
+            headers=auth_headers,
         )
         assert ask_resp.status_code == 200
         data = ask_resp.json()

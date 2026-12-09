@@ -1,132 +1,207 @@
-import sqlite3
-import uuid
+import atexit
 from contextlib import contextmanager
-from datetime import datetime, timezone
+import json
+import os
 from pathlib import Path
 from typing import Any, Iterator
+import uuid
+
+import numpy as np
+from pgvector.psycopg import register_vector
+import psycopg
+from psycopg.rows import dict_row
+from psycopg_pool import ConnectionPool
 
 from app.config import BASE_DIR
 
 DATA_DIR = BASE_DIR / "data"
-DEFAULT_DB_PATH = DATA_DIR / "smartrag.db"
+MIGRATIONS_DIR = BASE_DIR / "migrations"
+
+_pool: ConnectionPool | None = None
 
 
-def get_db_path() -> Path:
-    """Return the configured SQLite database path."""
-    return DEFAULT_DB_PATH
+def get_database_url() -> str:
+    """Return the admin/owner Postgres connection string from DATABASE_URL."""
+    return os.getenv(
+        "DATABASE_URL",
+        "postgresql://sieve:sieve_dev_password@localhost:5432/sieve",
+    )
+
+
+def get_app_database_url() -> str:
+    """Return the non-superuser app_user Postgres connection string."""
+    return os.getenv("APP_DATABASE_URL") or get_database_url()
+
+
+def _configure_conn(conn: psycopg.Connection[Any]) -> None:
+    register_vector(conn)
+
+
+def get_pool() -> ConnectionPool:
+    """Lazily initialize and return the psycopg ConnectionPool."""
+    global _pool
+    if _pool is None:
+        _pool = ConnectionPool(
+            conninfo=get_app_database_url(),
+            min_size=1,
+            max_size=10,
+            kwargs={"row_factory": dict_row},
+            configure=_configure_conn,
+            open=True,
+        )
+    return _pool
+
+
+def close_pool() -> None:
+    """Close the global ConnectionPool if open."""
+    global _pool
+    if _pool is not None:
+        _pool.close()
+        _pool = None
+
+
+atexit.register(close_pool)
 
 
 @contextmanager
-def get_conn(db_path: Path | None = None) -> Iterator[sqlite3.Connection]:
-    """Yield a SQLite connection with row_factory set to sqlite3.Row."""
-    path = db_path or get_db_path()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(path)
-    conn.row_factory = sqlite3.Row
-    try:
-        yield conn
-        conn.commit()
-    finally:
-        conn.close()
+def get_conn(
+    tenant_id: str | None = None, as_app_user: bool = False
+) -> Iterator[psycopg.Connection[Any]]:
+    """Yield a pooled app_user Postgres connection inside a transaction.
+
+    Sets transaction-local app.tenant_id when tenant_id is provided so RLS
+    isolates rows per tenant without leaking across pooled requests.
+    """
+    pool = get_pool()
+    with pool.connection() as conn:
+        with conn.transaction():
+            if tenant_id is not None:
+                conn.execute(
+                    "SELECT set_config('app.tenant_id', %s, true)", (tenant_id,)
+                )
+            yield conn
 
 
-def init_db(db_path: Path | None = None) -> None:
-    """Create all SmartRAG tables if they do not exist."""
-    with get_conn(db_path) as conn:
-        conn.executescript(
+def init_db() -> None:
+    """Apply SQL schema, RLS, and audit immutability migrations."""
+    for filename in (
+        "001_schema.sql",
+        "002_rls.sql",
+        "003_audit_immutability.sql",
+    ):
+        sql_file = MIGRATIONS_DIR / filename
+        if sql_file.exists():
+            sql = sql_file.read_text(encoding="utf-8")
+            with psycopg.connect(get_database_url(), autocommit=True) as conn:
+                conn.execute(sql)
+
+
+def create_tenant(tenant_id: str, name: str) -> dict[str, Any]:
+    """Create or update a tenant record."""
+    with get_conn() as conn:
+        row = conn.execute(
             """
-            CREATE TABLE IF NOT EXISTS collections (
-                id TEXT PRIMARY KEY,
-                doc_version INTEGER DEFAULT 1,
-                created_at TIMESTAMP
-            );
+            INSERT INTO tenants (id, name) VALUES (%s, %s)
+            ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name
+            RETURNING id, name
+            """,
+            (tenant_id, name),
+        ).fetchone()
+    return dict(row)
 
-            CREATE TABLE IF NOT EXISTS documents (
-                id TEXT PRIMARY KEY,
-                collection_id TEXT,
-                filename TEXT,
-                created_at TIMESTAMP
-            );
 
-            CREATE TABLE IF NOT EXISTS chunks (
-                id INTEGER PRIMARY KEY,
-                document_id TEXT,
-                text TEXT,
-                page INTEGER
-            );
-
-            CREATE TABLE IF NOT EXISTS cache_entries (
-                id INTEGER PRIMARY KEY,
-                question TEXT,
-                answer TEXT,
-                sources TEXT,
-                collection_id TEXT,
-                doc_version INTEGER,
-                model TEXT,
-                created_at TIMESTAMP,
-                expires_at TIMESTAMP,
-                hit_count INTEGER DEFAULT 0
-            );
-
-            CREATE TABLE IF NOT EXISTS request_logs (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                ts TIMESTAMP,
-                question TEXT,
-                collection_id TEXT,
-                cache_hit INTEGER,
-                similarity REAL,
-                route TEXT,
-                model TEXT,
-                input_tokens INTEGER,
-                output_tokens INTEGER,
-                cost_usd REAL,
-                latency_ms INTEGER,
-                escalated INTEGER DEFAULT 0,
-                mode TEXT
-            );
+def create_user(
+    user_id: str,
+    tenant_id: str,
+    email: str,
+    password_hash: str,
+    roles: list[str],
+    active: bool = True,
+) -> dict[str, Any]:
+    """Create or update a user record."""
+    with get_conn() as conn:
+        row = conn.execute(
             """
-        )
+            INSERT INTO users (id, tenant_id, email, password_hash, roles, active)
+            VALUES (%s, %s, %s, %s, %s, %s)
+            ON CONFLICT (id) DO UPDATE SET
+                tenant_id = EXCLUDED.tenant_id,
+                email = EXCLUDED.email,
+                password_hash = EXCLUDED.password_hash,
+                roles = EXCLUDED.roles,
+                active = EXCLUDED.active
+            RETURNING id, tenant_id, email, roles, active
+            """,
+            (user_id, tenant_id, email.lower(), password_hash, roles, active),
+        ).fetchone()
+    return dict(row)
 
 
-def _now_iso() -> str:
-    return datetime.now(timezone.utc).isoformat()
+def get_user_by_email(email: str) -> dict[str, Any] | None:
+    """Fetch a user by email address."""
+    with get_conn() as conn:
+        row = conn.execute(
+            """
+            SELECT id, tenant_id, email, password_hash, roles, active
+            FROM users WHERE email = %s
+            """,
+            (email.lower(),),
+        ).fetchone()
+    return dict(row) if row else None
 
 
 def create_collection(
-    collection_id: str | None = None, db_path: Path | None = None
+    collection_id: str | None = None, tenant_id: str = "default"
 ) -> dict[str, Any]:
     """Create a new document collection and return its record."""
     cid = collection_id or uuid.uuid4().hex[:8]
-    now = _now_iso()
-    with get_conn(db_path) as conn:
-        conn.execute(
-            "INSERT INTO collections (id, doc_version, created_at) VALUES (?, ?, ?)",
-            (cid, 1, now),
-        )
-    return {"id": cid, "doc_version": 1, "created_at": now}
-
-
-def get_collection(
-    collection_id: str, db_path: Path | None = None
-) -> dict[str, Any] | None:
-    """Fetch a collection by ID, or None if not found."""
-    with get_conn(db_path) as conn:
+    with get_conn() as conn:
         row = conn.execute(
-            "SELECT id, doc_version, created_at FROM collections WHERE id = ?",
+            """
+            INSERT INTO collections (id, tenant_id, doc_version)
+            VALUES (%s, %s, 1)
+            RETURNING id, tenant_id, doc_version, created_at::text AS created_at
+            """,
+            (cid, tenant_id),
+        ).fetchone()
+    return dict(row)
+
+
+def get_collection(collection_id: str) -> dict[str, Any] | None:
+    """Fetch a collection by ID, or None if not found."""
+    with get_conn() as conn:
+        row = conn.execute(
+            """
+            SELECT id, tenant_id, doc_version, created_at::text AS created_at
+            FROM collections WHERE id = %s
+            """,
             (collection_id,),
         ).fetchone()
     return dict(row) if row else None
 
 
-def bump_doc_version(collection_id: str, db_path: Path | None = None) -> int:
+def list_collections() -> list[dict[str, Any]]:
+    """Return all document collections ordered by creation time."""
+    with get_conn() as conn:
+        rows = conn.execute(
+            """
+            SELECT id, tenant_id, doc_version, created_at::text AS created_at
+            FROM collections ORDER BY created_at DESC
+            """
+        ).fetchall()
+    return [dict(r) for r in rows]
+
+
+def bump_doc_version(collection_id: str) -> int:
     """Increment and return a collection's doc_version."""
-    with get_conn(db_path) as conn:
-        conn.execute(
-            "UPDATE collections SET doc_version = doc_version + 1 WHERE id = ?",
-            (collection_id,),
-        )
+    with get_conn() as conn:
         row = conn.execute(
-            "SELECT doc_version FROM collections WHERE id = ?",
+            """
+            UPDATE collections
+            SET doc_version = doc_version + 1
+            WHERE id = %s
+            RETURNING doc_version
+            """,
             (collection_id,),
         ).fetchone()
     if row is None:
@@ -138,49 +213,74 @@ def insert_document(
     doc_id: str,
     collection_id: str,
     filename: str,
-    db_path: Path | None = None,
+    tenant_id: str = "default",
+    classification: str = "internal",
+    allowed_roles: list[str] | None = None,
 ) -> None:
     """Insert a document metadata row."""
-    with get_conn(db_path) as conn:
+    roles = allowed_roles or ["employee", "hr", "admin"]
+    with get_conn(tenant_id=tenant_id) as conn:
         conn.execute(
-            "INSERT INTO documents (id, collection_id, filename, created_at) VALUES (?, ?, ?, ?)",
-            (doc_id, collection_id, filename, _now_iso()),
+            """
+            INSERT INTO documents (
+                id, tenant_id, collection_id, filename, classification, allowed_roles
+            ) VALUES (%s, %s, %s, %s, %s, %s)
+            """,
+            (doc_id, tenant_id, collection_id, filename, classification, roles),
         )
 
 
 def insert_chunks(
     document_id: str,
-    chunks: list[tuple[str, int]],
-    db_path: Path | None = None,
+    chunks: list[tuple[str, int, np.ndarray]],
+    tenant_id: str = "default",
+    allowed_roles: list[str] | None = None,
 ) -> list[int]:
-    """Insert chunk rows and return their assigned integer IDs."""
+    """Insert chunk rows with pgvector embeddings and return their IDs."""
+    roles = allowed_roles or ["employee", "hr", "admin"]
     ids: list[int] = []
-    with get_conn(db_path) as conn:
-        for text, page in chunks:
-            cur = conn.execute(
-                "INSERT INTO chunks (document_id, text, page) VALUES (?, ?, ?)",
-                (document_id, text, page),
-            )
-            ids.append(int(cur.lastrowid))
+    with get_conn(tenant_id=tenant_id) as conn:
+        for text, page, emb in chunks:
+            row = conn.execute(
+                """
+                INSERT INTO chunks (tenant_id, doc_id, allowed_roles, text, page, embedding)
+                VALUES (%s, %s, %s, %s, %s, %s)
+                RETURNING id
+                """,
+                (tenant_id, document_id, roles, text, page, emb),
+            ).fetchone()
+            ids.append(int(row["id"]))
     return ids
 
 
-def get_chunks_by_ids(
-    chunk_ids: list[int], db_path: Path | None = None
-) -> dict[int, dict[str, Any]]:
-    """Fetch chunk records with their document filename, keyed by chunk ID."""
-    if not chunk_ids:
-        return {}
-    placeholders = ",".join("?" for _ in chunk_ids)
-    query = f"""
-        SELECT c.id, c.document_id, c.text, c.page, d.filename, d.collection_id
-        FROM chunks c
-        JOIN documents d ON c.document_id = d.id
-        WHERE c.id IN ({placeholders})
-    """
-    with get_conn(db_path) as conn:
-        rows = conn.execute(query, chunk_ids).fetchall()
-    return {int(row["id"]): dict(row) for row in rows}
+def search_chunks(
+    collection_id: str,
+    query_vec: np.ndarray,
+    top_k: int = 4,
+    tenant_id: str = "default",
+    user_roles: list[str] | None = None,
+) -> list[dict[str, Any]]:
+    """Retrieve top-k chunks pre-filtered by tenant_id, allowed_roles, and collection_id."""
+    roles = list(user_roles) if user_roles is not None else ["employee", "hr", "admin"]
+    if not roles:
+        return []
+    with get_conn(tenant_id=tenant_id) as conn:
+        rows = conn.execute(
+            """
+            SELECT c.id, c.doc_id AS document_id, c.text, c.page, c.allowed_roles,
+                   d.filename, d.collection_id,
+                   1 - (c.embedding <=> %s) AS score
+            FROM chunks c
+            JOIN documents d ON c.doc_id = d.id
+            WHERE c.tenant_id = %s
+              AND c.allowed_roles && %s::text[]
+              AND d.collection_id = %s
+            ORDER BY c.embedding <=> %s
+            LIMIT %s
+            """,
+            (query_vec, tenant_id, roles, collection_id, query_vec, top_k),
+        ).fetchall()
+    return [dict(r) for r in rows]
 
 
 def insert_request_log(
@@ -196,23 +296,26 @@ def insert_request_log(
     latency_ms: int,
     escalated: bool = False,
     mode: str = "baseline",
-    db_path: Path | None = None,
+    tenant_id: str = "default",
+    user_id: str | None = None,
 ) -> int:
     """Insert a request log row and return its ID."""
-    with get_conn(db_path) as conn:
-        cur = conn.execute(
+    with get_conn(tenant_id=tenant_id) as conn:
+        row = conn.execute(
             """
             INSERT INTO request_logs (
-                ts, question, collection_id, cache_hit, similarity,
+                tenant_id, user_id, question, collection_id, cache_hit, similarity,
                 route, model, input_tokens, output_tokens, cost_usd,
                 latency_ms, escalated, mode
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            RETURNING id
             """,
             (
-                _now_iso(),
+                tenant_id,
+                user_id,
                 question,
                 collection_id,
-                int(cache_hit),
+                cache_hit,
                 similarity,
                 route,
                 model,
@@ -220,88 +323,248 @@ def insert_request_log(
                 output_tokens,
                 cost_usd,
                 latency_ms,
-                int(escalated),
+                escalated,
                 mode,
             ),
-        )
-        return int(cur.lastrowid)
+        ).fetchone()
+    return int(row["id"])
 
 
 def insert_cache_entry(
     question: str,
+    qvec: np.ndarray,
     answer: str,
-    sources_json: str,
+    sources: list[dict[str, Any]],
     collection_id: str,
     doc_version: int,
     model: str,
     expires_at: str,
-    db_path: Path | None = None,
+    tenant_id: str = "default",
+    source_chunk_ids: list[int] | None = None,
+    source_doc_ids: list[str] | None = None,
+    acl_roles: list[str] | None = None,
 ) -> int:
-    """Insert a semantic cache entry and return its integer ID."""
-    with get_conn(db_path) as conn:
-        cur = conn.execute(
+    """Insert a semantic cache entry with its pgvector embedding and return its ID."""
+    roles = acl_roles or ["employee", "hr", "admin"]
+    with get_conn(tenant_id=tenant_id) as conn:
+        row = conn.execute(
             """
             INSERT INTO cache_entries (
-                question, answer, sources, collection_id, doc_version,
-                model, created_at, expires_at, hit_count
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0)
+                tenant_id, collection_id, doc_version, question, answer, sources,
+                embedding, source_chunk_ids, source_doc_ids, acl_roles, model, expires_at
+            ) VALUES (%s, %s, %s, %s, %s, %s::jsonb, %s, %s, %s, %s, %s, %s::timestamptz)
+            RETURNING id
             """,
             (
-                question,
-                answer,
-                sources_json,
+                tenant_id,
                 collection_id,
                 doc_version,
+                question,
+                answer,
+                json.dumps(sources),
+                qvec,
+                source_chunk_ids or [],
+                source_doc_ids or [],
+                roles,
                 model,
-                _now_iso(),
                 expires_at,
             ),
-        )
-        return int(cur.lastrowid)
-
-
-def get_cache_entry(
-    entry_id: int, db_path: Path | None = None
-) -> dict[str, Any] | None:
-    """Fetch a single cache entry by ID."""
-    with get_conn(db_path) as conn:
-        row = conn.execute(
-            "SELECT * FROM cache_entries WHERE id = ?",
-            (entry_id,),
         ).fetchone()
-    return dict(row) if row else None
+    return int(row["id"])
 
 
-def increment_cache_hit(entry_id: int, db_path: Path | None = None) -> None:
-    """Increment hit_count for a cache entry."""
-    with get_conn(db_path) as conn:
+def lookup_cache_entry(
+    qvec: np.ndarray,
+    collection_id: str,
+    doc_version: int,
+    threshold: float,
+    tenant_id: str = "default",
+    user_roles: list[str] | None = None,
+    permission_aware: bool = True,
+) -> tuple[dict[str, Any] | None, float | None]:
+    """Find the nearest valid cache entry above similarity threshold."""
+    roles = list(user_roles) if user_roles is not None else ["employee", "hr", "admin"]
+    if permission_aware and not roles:
+        return None, None
+
+    acl_clause = "AND acl_roles && %s::text[]" if permission_aware else ""
+    params: tuple[Any, ...] = (
+        (qvec, tenant_id, collection_id, doc_version, roles, qvec)
+        if permission_aware
+        else (qvec, tenant_id, collection_id, doc_version, qvec)
+    )
+
+    with get_conn(tenant_id=tenant_id) as conn:
+        row = conn.execute(
+            f"""
+            SELECT id, question, answer, sources, collection_id, doc_version, model,
+                   1 - (embedding <=> %s) AS sim
+            FROM cache_entries
+            WHERE tenant_id = %s
+              AND collection_id = %s
+              AND doc_version = %s
+              {acl_clause}
+              AND expires_at > now()
+            ORDER BY embedding <=> %s
+            LIMIT 1
+            """,
+            params,
+        ).fetchone()
+
+        if row is None or float(row["sim"]) < threshold:
+            return None, None
+
         conn.execute(
-            "UPDATE cache_entries SET hit_count = hit_count + 1 WHERE id = ?",
-            (entry_id,),
+            "UPDATE cache_entries SET hit_count = hit_count + 1 WHERE id = %s",
+            (row["id"],),
         )
+        entry = dict(row)
+        if isinstance(entry["sources"], str):
+            entry["sources"] = json.loads(entry["sources"])
+        return entry, float(row["sim"])
 
 
-def clear_cache_entries(db_path: Path | None = None) -> int:
-    """Delete all rows from cache_entries and return the count deleted."""
-    with get_conn(db_path) as conn:
-        cur = conn.execute("DELETE FROM cache_entries")
+def invalidate_cache_for_doc(doc_id: str, tenant_id: str = "default") -> int:
+    """Delete cache entries whose source_doc_ids contain doc_id."""
+    with get_conn(tenant_id=tenant_id) as conn:
+        cur = conn.execute(
+            "DELETE FROM cache_entries WHERE %s = ANY(source_doc_ids)",
+            (doc_id,),
+        )
         return int(cur.rowcount)
 
 
-def list_collections(db_path: Path | None = None) -> list[dict[str, Any]]:
-    """Return all document collections ordered by creation time."""
-    with get_conn(db_path) as conn:
-        rows = conn.execute(
-            "SELECT id, doc_version, created_at FROM collections ORDER BY created_at DESC"
-        ).fetchall()
+def update_doc_acl(
+    doc_id: str,
+    allowed_roles: list[str],
+    tenant_id: str = "default",
+) -> bool:
+    """Update document and chunk allowed_roles and invalidate related cache entries."""
+    with get_conn(tenant_id=tenant_id) as conn:
+        row = conn.execute(
+            """
+            UPDATE documents
+            SET allowed_roles = %s, acl_version = acl_version + 1
+            WHERE id = %s
+            RETURNING id
+            """,
+            (allowed_roles, doc_id),
+        ).fetchone()
+        if row is None:
+            return False
+        conn.execute(
+            "UPDATE chunks SET allowed_roles = %s WHERE doc_id = %s",
+            (allowed_roles, doc_id),
+        )
+        conn.execute(
+            "DELETE FROM cache_entries WHERE %s = ANY(source_doc_ids)",
+            (doc_id,),
+        )
+        return True
+
+
+def delete_document(doc_id: str, tenant_id: str = "default") -> bool:
+    """Delete a document (cascades chunks) and invalidate related cache entries."""
+    with get_conn(tenant_id=tenant_id) as conn:
+        conn.execute(
+            "DELETE FROM cache_entries WHERE %s = ANY(source_doc_ids)",
+            (doc_id,),
+        )
+        cur = conn.execute("DELETE FROM documents WHERE id = %s", (doc_id,))
+        return int(cur.rowcount) > 0
+
+
+def insert_audit_log(
+    *,
+    tenant_id: str,
+    user_id: str,
+    roles: list[str],
+    question: str,
+    cache_hit: bool,
+    retrieved_chunk_ids: list[int],
+    used_chunk_ids: list[int],
+    cache_entry_id: int | None,
+    answer_preview: str,
+    model: str,
+    outcome: str,
+) -> int:
+    """Insert an append-only row into audit_logs."""
+    with get_conn(tenant_id=tenant_id) as conn:
+        row = conn.execute(
+            """
+            INSERT INTO audit_logs (
+                tenant_id, user_id, roles, question, cache_hit,
+                retrieved_chunk_ids, used_chunk_ids, cache_entry_id,
+                answer_preview, model, outcome
+            ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            RETURNING id
+            """,
+            (
+                tenant_id,
+                user_id,
+                roles,
+                question,
+                cache_hit,
+                retrieved_chunk_ids,
+                used_chunk_ids,
+                cache_entry_id,
+                answer_preview,
+                model,
+                outcome,
+            ),
+        ).fetchone()
+    return int(row["id"])
+
+
+def get_audit_logs(
+    tenant_id: str,
+    limit: int = 50,
+    outcome: str | None = None,
+) -> list[dict[str, Any]]:
+    """Fetch audit logs for a tenant (enforced by Postgres RLS)."""
+    with get_conn(tenant_id=tenant_id) as conn:
+        if outcome:
+            rows = conn.execute(
+                """
+                SELECT id, ts::text AS ts, tenant_id, user_id, roles, question,
+                       cache_hit, retrieved_chunk_ids, used_chunk_ids,
+                       cache_entry_id, answer_preview, model, outcome
+                FROM audit_logs
+                WHERE outcome = %s
+                ORDER BY id DESC
+                LIMIT %s
+                """,
+                (outcome, limit),
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                """
+                SELECT id, ts::text AS ts, tenant_id, user_id, roles, question,
+                       cache_hit, retrieved_chunk_ids, used_chunk_ids,
+                       cache_entry_id, answer_preview, model, outcome
+                FROM audit_logs
+                ORDER BY id DESC
+                LIMIT %s
+                """,
+                (limit,),
+            ).fetchall()
     return [dict(r) for r in rows]
+
+
+def clear_cache_entries(tenant_id: str | None = None) -> int:
+    """Delete cache_entries (for a tenant, or all when tenant_id is None)."""
+    if tenant_id is not None:
+        with get_conn(tenant_id=tenant_id) as conn:
+            cur = conn.execute("DELETE FROM cache_entries")
+            return int(cur.rowcount)
+    with psycopg.connect(get_database_url(), autocommit=True) as conn:
+        cur = conn.execute("DELETE FROM cache_entries")
+        return int(cur.rowcount)
 
 
 def _percentiles(values: list[int | float]) -> dict[str, float]:
     if not values:
         return {"p50": 0.0, "p95": 0.0}
-    import numpy as np
-
     arr = np.asarray(values, dtype=np.float64)
     return {
         "p50": round(float(np.percentile(arr, 50)), 1),
@@ -312,24 +575,34 @@ def _percentiles(values: list[int | float]) -> dict[str, float]:
 def get_stats(
     mode: str | None = None,
     collection_id: str | None = None,
-    db_path: Path | None = None,
+    tenant_id: str | None = None,
 ) -> dict[str, Any]:
     """Compute all 6 dashboard panel datasets from request_logs."""
     clauses: list[str] = []
     params: list[Any] = []
     if mode:
-        clauses.append("mode = ?")
+        clauses.append("mode = %s")
         params.append(mode)
     if collection_id:
-        clauses.append("collection_id = ?")
+        clauses.append("collection_id = %s")
         params.append(collection_id)
 
     where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
-    with get_conn(db_path) as conn:
+    ctx_mgr = (
+        get_conn(tenant_id=tenant_id)
+        if tenant_id is not None
+        else psycopg.connect(get_database_url(), row_factory=dict_row)
+    )
+    with ctx_mgr as conn:
         rows = [
             dict(r)
             for r in conn.execute(
-                f"SELECT * FROM request_logs {where} ORDER BY id ASC",
+                f"""
+                SELECT id, ts::text AS ts, tenant_id, user_id, question, collection_id,
+                       cache_hit, similarity, route, model, input_tokens, output_tokens,
+                       cost_usd, latency_ms, escalated, mode
+                FROM request_logs {where} ORDER BY id ASC
+                """,
                 params,
             ).fetchall()
         ]
@@ -349,15 +622,16 @@ def get_stats(
     total_requests = len(rows)
     total_cost = round(sum(float(r["cost_usd"] or 0.0) for r in rows), 8)
     avg_cost = round(total_cost / total_requests, 8) if total_requests else 0.0
-    hits = [r for r in rows if int(r["cache_hit"] or 0) == 1]
-    misses = [r for r in rows if int(r["cache_hit"] or 0) == 0]
+    hits = [r for r in rows if bool(r["cache_hit"])]
+    misses = [r for r in rows if not bool(r["cache_hit"])]
     cache_hit_rate = round((len(hits) / total_requests) * 100.0, 2) if total_requests else 0.0
     avg_latency_ms = (
         round(sum(int(r["latency_ms"] or 0) for r in rows) / total_requests, 1)
         if total_requests
         else 0.0
     )
-    escalated_count = sum(1 for r in rows if int(r["escalated"] or 0) == 1)
+    escalated_count = sum(1 for r in rows if bool(r["escalated"]))
+    denied_count = sum(1 for r in rows if r["route"] == "none")
 
     cost_over_time: list[dict[str, Any]] = []
     cache_hit_rate_over_time: list[dict[str, Any]] = []
@@ -366,7 +640,7 @@ def get_stats(
     for idx, r in enumerate(rows, start=1):
         c = float(r["cost_usd"] or 0.0)
         cum_cost = round(cum_cost + c, 8)
-        is_hit = int(r["cache_hit"] or 0) == 1
+        is_hit = bool(r["cache_hit"])
         if is_hit:
             cum_hits += 1
         cost_over_time.append(
@@ -413,6 +687,7 @@ def get_stats(
             "cache_hit_rate": cache_hit_rate,
             "avg_latency_ms": avg_latency_ms,
             "escalated_count": escalated_count,
+            "denied_count": denied_count,
         },
         "cost_over_time": cost_over_time,
         "latency_percentiles": {

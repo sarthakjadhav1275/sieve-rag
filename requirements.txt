@@ -1,7 +1,6 @@
 fastapi
 uvicorn
 sentence-transformers
-faiss-cpu
 pypdf
 anthropic
 pyyaml
@@ -10,3 +9,9 @@ pandas
 numpy
 python-dotenv
 pytest
+requests
+psycopg[binary]
+psycopg-pool
+pgvector
+pyjwt
+bcrypt

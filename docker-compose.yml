@@ -1,4 +1,23 @@
 services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: sieve-postgres
+    environment:
+      POSTGRES_USER: sieve
+      POSTGRES_PASSWORD: sieve_dev_password
+      POSTGRES_DB: sieve
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sieve -d sieve"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
   sieve:
     build: .
     container_name: sieve-rag
@@ -6,8 +25,16 @@ services:
       - "8000:8000"
     env_file:
       - .env
+    environment:
+      DATABASE_URL: postgresql://sieve:sieve_dev_password@postgres:5432/sieve
+    depends_on:
+      postgres:
+        condition: service_healthy
     volumes:
       - ./data:/app/data
       - ./config.yaml:/app/config.yaml:ro
       - ./eval/results:/app/eval/results
     restart: unless-stopped
+
+volumes:
+  pgdata:

@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-from app.db import create_collection, init_db
+from app.db import create_collection
 from app.ingest import ingest_pdf
 from eval import judge, run_eval, tune_threshold
 from tests.test_phase1 import _make_pdf_bytes
@@ -20,19 +20,15 @@ def test_questions_jsonl_format():
 
 
 def test_run_eval_and_judge_end_to_end(tmp_path, monkeypatch):
-    db_path = tmp_path / "eval.db"
-    monkeypatch.setattr("app.db.DEFAULT_DB_PATH", db_path)
     monkeypatch.setattr("app.ingest.DATA_DIR", tmp_path)
-    monkeypatch.setattr("app.cache.DATA_DIR", tmp_path)
     monkeypatch.setattr(run_eval, "RESULTS_DIR", tmp_path / "results")
     monkeypatch.setattr(judge, "RESULTS_DIR", tmp_path / "results")
 
-    init_db(db_path=db_path)
-    create_collection("eval_col", db_path=db_path)
+    create_collection("eval_col")
     pdf = _make_pdf_bytes(
         "Word Sense Disambiguation identifies word meaning. Lesk uses dictionary gloss overlap."
     )
-    ingest_pdf("eval_col", "nlp.pdf", pdf, data_dir=tmp_path, db_path=db_path)
+    ingest_pdf("eval_col", "nlp.pdf", pdf, data_dir=tmp_path)
 
     questions = run_eval.load_questions(Path("eval/questions.jsonl"), limit=8)
     fake_client = _TierAwareFakeClient()
@@ -68,7 +64,6 @@ def test_threshold_sweep_subset(tmp_path):
     q_file.write_text("\n".join(json.dumps(x) for x in items), encoding="utf-8")
     res = tune_threshold.evaluate_thresholds(q_file, thresholds=[0.85, 0.90, 0.95])
     assert len(res) == 3
-    # At 0.90, "Define machine learning." (~0.909) hits q1 with 0 wrong hits
     row_90 = next(r for r in res if r["threshold"] == 0.90)
     assert row_90["hits"] == 1
     assert row_90["wrong_hits"] == 0

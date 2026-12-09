@@ -5,6 +5,7 @@ top_k: 4
 
 cache:
   enabled: true
+  permission_aware: true
   threshold: 0.90          # tuned from 0.92 so rewordings like "Define ML." (0.909) hit
   ttl_days: 7
 

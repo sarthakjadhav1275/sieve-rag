@@ -1,9 +1,7 @@
-import uuid
 from pathlib import Path
 from typing import Any
+import uuid
 
-import faiss
-import numpy as np
 from pypdf import PdfReader
 
 from app.config import config
@@ -15,12 +13,6 @@ from app.db import (
     insert_document,
 )
 from app.embeddings import embed_texts
-
-
-def get_index_path(collection_id: str, data_dir: Path | None = None) -> Path:
-    """Return the FAISS index file path for a collection."""
-    base = data_dir or DATA_DIR
-    return base / f"docs_{collection_id}.faiss"
 
 
 def extract_pages(pdf_path: Path) -> list[tuple[int, str]]:
@@ -52,21 +44,17 @@ def chunk_text(text: str, chunk_size: int, chunk_overlap: int) -> list[str]:
     return chunks
 
 
-def _load_or_create_index(index_path: Path, dim: int) -> faiss.Index:
-    if index_path.exists():
-        return faiss.read_index(str(index_path))
-    return faiss.IndexIDMap(faiss.IndexFlatIP(dim))
-
-
 def ingest_pdf(
     collection_id: str,
     filename: str,
     file_bytes: bytes,
     data_dir: Path | None = None,
-    db_path: Path | None = None,
+    tenant_id: str = "default",
+    classification: str = "internal",
+    allowed_roles: list[str] | None = None,
 ) -> dict[str, Any]:
-    """Save a PDF, chunk and embed its text, index in FAISS, and bump doc_version."""
-    collection = get_collection(collection_id, db_path=db_path)
+    """Save a PDF, chunk and embed its text, store in Postgres + pgvector, and bump doc_version."""
+    collection = get_collection(collection_id)
     if collection is None:
         raise ValueError(f"Collection not found: {collection_id}")
 
@@ -86,21 +74,31 @@ def ingest_pdf(
         for chunk in chunk_text(page_text, chunk_size, chunk_overlap):
             chunk_records.append((chunk, page_num))
 
-    insert_document(doc_id, collection_id, filename, db_path=db_path)
+    insert_document(
+        doc_id=doc_id,
+        collection_id=collection_id,
+        filename=filename,
+        tenant_id=tenant_id,
+        classification=classification,
+        allowed_roles=allowed_roles,
+    )
 
     chunks_added = 0
     if chunk_records:
-        chunk_ids = insert_chunks(doc_id, chunk_records, db_path=db_path)
         vectors = embed_texts([c[0] for c in chunk_records])
-        index_path = get_index_path(collection_id, data_dir=base_dir)
-        index_path.parent.mkdir(parents=True, exist_ok=True)
-        index = _load_or_create_index(index_path, vectors.shape[1])
-        ids_array = np.asarray(chunk_ids, dtype=np.int64)
-        index.add_with_ids(vectors, ids_array)
-        faiss.write_index(index, str(index_path))
-        chunks_added = len(chunk_ids)
+        chunk_rows = [
+            (text, page, vectors[i])
+            for i, (text, page) in enumerate(chunk_records)
+        ]
+        insert_chunks(
+            document_id=doc_id,
+            chunks=chunk_rows,
+            tenant_id=tenant_id,
+            allowed_roles=allowed_roles,
+        )
+        chunks_added = len(chunk_rows)
 
-    new_version = bump_doc_version(collection_id, db_path=db_path)
+    new_version = bump_doc_version(collection_id)
     return {
         "document_id": doc_id,
         "collection_id": collection_id,

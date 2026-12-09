@@ -1,5 +1,3 @@
-from pathlib import Path
-
 from app.db import insert_request_log
 
 
@@ -17,9 +15,10 @@ def log_request(
     latency_ms: int,
     escalated: bool = False,
     mode: str = "baseline",
-    db_path: Path | None = None,
+    tenant_id: str = "default",
+    user_id: str | None = None,
 ) -> int:
-    """Persist a single request log row to SQLite."""
+    """Persist a single request log row to Postgres."""
     return insert_request_log(
         question=question,
         collection_id=collection_id,
@@ -33,5 +32,6 @@ def log_request(
         latency_ms=latency_ms,
         escalated=escalated,
         mode=mode,
-        db_path=db_path,
+        tenant_id=tenant_id,
+        user_id=user_id,
     )
